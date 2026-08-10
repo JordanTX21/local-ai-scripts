@@ -194,6 +194,14 @@ models/
         └── mmproj-BF16.gguf
 ```
 
+### Rendimiento de los Modelos Locales
+
+Los modelos locales utilizados en este proyecto compiten directamente con modelos de frontera de bajo nivel. Como se puede ver en la comparación de puntuaciones, las diferencias son menores de lo que muchos esperan:
+
+![Comparación de puntuaciones de modelos locales vs frontera](assets/image.png)
+
+Modelos como **Qwen3.6-35B-A3B**, **Qwen3.5-9B** y **Gemma-4-12B** se acercan notablemente a modelos como GPT-5.6 Luna y Claude Haiku, ofreciendo un rendimiento competitivo con la ventaja de privacidad y ejecución local.
+
 ### 3. Configurar presets.ini
 
 El archivo `presets.ini` contiene configuraciones compartidas para todos los modelos. Cada sección representa un modelo diferente:
