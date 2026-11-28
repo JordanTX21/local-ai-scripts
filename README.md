@@ -156,8 +156,9 @@ Misma tarea en todos los modelos, con el perfil agente: un evaluador de expresio
 | Qwen3.6-35B-A3B | sin límite | ❌ Sobrepensamiento: 32k tokens sin código (597 s) |
 | Qwen3.6-35B-A3B | presupuesto 8k | ❌ 6/44: recursión infinita `parse_power` ↔ `parse_factor` (182 s) |
 | **Qwen3.6-35B-A3B** | **presupuesto 16k (config actual)** | ✅ **41/44** (214 s). Falla `2^-1`: no admite el menos unario dentro del exponente |
+| **Gemma-4-12B** | **por defecto (config actual)** | ✅ **41/44** en solo **101 s** (8 755 tokens, 87 tok/s). Los mismos 3 fallos de `2^-1` que el 35B |
 
-**Conclusión:** para código, Bonsai (`medium`) y Qwen3.6-35B (presupuesto 16k) son los que funcionan. Los modelos grandes necesitan un freno al razonamiento: sin él sobrepiensan hasta agotar los tokens. DRY sí evita los bucles en los Qwen pequeños (sin él entran en bucle), pero no los convierte en buenos programadores para tareas con reglas sutiles, y un presupuesto de razonamiento tampoco. Es una sola ejecución por configuración y los modelos son probabilísticos, así que tómalo como indicativo.
+**Conclusión:** para código funcionan Gemma-4-12B (el más rápido, sin ajustes), Bonsai (`medium`, el único con 44/44) y Qwen3.6-35B (presupuesto 16k). El caso `2^-1` que fallan Gemma y el 35B era ambiguo en el enunciado. Los modelos grandes necesitan un freno al razonamiento: sin él sobrepiensan hasta agotar los tokens. DRY sí evita los bucles en los Qwen pequeños (sin él entran en bucle), pero no los convierte en buenos programadores para tareas con reglas sutiles, y un presupuesto de razonamiento tampoco. Es una sola ejecución por configuración y los modelos son probabilísticos, así que tómalo como indicativo.
 
 ## Descargas
 
