@@ -99,8 +99,8 @@ Cada modelo tiene dos perfiles. En el router se llaman `[Modelo]` y `[Modelo-fas
 | `Qwen3.5-4B-fast` | 65 536 | f16 | MTP + DRY | ~72 | 9.4 GB |
 | `Gemma-4-12B` | 262 144 | q8_0 | draft MTP | ~88 | 10.9 GB |
 | `Gemma-4-12B-fast` | 32 768 | f16 | draft MTP | ~92-100 | 8.3 GB |
-| `Bonsai-2.5-27B` | 262 144 | q4_0 | — | ~47 | 10.7 GB |
-| `Bonsai-2.5-27B-fast` | 65 536 | q8_0 | MTP | ~70 | 10.0 GB |
+| `Bonsai-2.5-27B` | 262 144 | q4_0 | `effort medium` | ~43-47 | 10.7 GB |
+| `Bonsai-2.5-27B-fast` | 65 536 | q8_0 | MTP, `effort medium` | ~70 | 10.0 GB |
 
 Velocidad de generación con un prompt corto y ~1 500 tokens de respuesta. Varía en cada ejecución según cuántos tokens acepte el draft MTP.
 
@@ -119,18 +119,38 @@ Los Qwen3.5 pequeños con razonamiento activado pueden entrar en bucles infinito
 
 Solo penaliza secuencias repetidas de más de 8 tokens dentro de los últimos 4096, así que no afecta a repeticiones cortas legítimas como `==` o saltos de línea dobles.
 
+**Contrapartida medida en código:** el código repite secuencias largas de forma legítima (líneas `append(...)` casi iguales, nombres de variables), y DRY puede empujar al modelo a "variar" donde no debe. Resultado: errores de sintaxis. Por eso DRY se mantiene en los Qwen pequeños, pensados para chat y razonamiento, y **no se usa en Bonsai**, que es el modelo para código. Ver [Pruebas de código](#pruebas-de-código).
+
 ### Bonsai 2.5 27B (fork PrismML)
 
 - Archivo `PTQ1_0` (1.76 bits/peso, 5.9 GB): el más rápido en NVIDIA, pero **solo funciona con el [fork PrismML](https://github.com/PrismML-Eng/llama.cpp/releases)**. El llama.cpp oficial solo carga `Q2_0`.
 - Perfil agente = configuración del [video](https://www.youtube.com/watch?v=l9kGwmPO50A): contexto completo 262144, KV `q4_0`, visión en CPU, `--load-mode none`, `--fit off`, `threads 6/12`.
 - Se usa el archivo `-mtp.gguf`: sin flags de spec funciona como el normal. El perfil `fast` activa MTP con el perfil `cuda-consumer` de `presets/llama.cpp/mtp-cuda.json` del repo (`--spec-draft-n-min 0 --spec-draft-n-max 3 --spec-draft-p-min 0`). Con MTP, 262k no cabe en 12 GB.
 - Sampling de PrismML (modo thinking): `temp 1.0, top-p 0.95, top-k 20, min-p 0`.
+- **`--reasoning-effort medium`** en los dos perfiles. La plantilla usa `xhigh` por defecto, y con él entró en bucle de razonamiento en una tarea de código (32k tokens sin respuesta). Bonsai solo admite `xhigh` o `medium`; según su README, `low` se comporta casi igual que `xhigh`.
+- **Sin DRY:** con DRY generó código que no compilaba.
 
 ### Otras
 
 - **Flash Attention en CUDA** solo tiene kernels para pares K/V iguales (`q4_0/q4_0`, `q8_0/q8_0`, `f16/f16`): no mezcles tipos de K y V.
 - **Qwen3.6-35B-A3B:** `n-cpu-moe` deja en CPU los expertos de las primeras N capas. Valores medidos: 32 en el perfil agente (con 30 la VRAM se llena sin ganar velocidad) y 26 en `fast` (con 24 desborda).
 - `--fit off` en todos: los valores se fijan a mano según las mediciones.
+
+## Pruebas de código
+
+Misma tarea en todos los modelos, con el perfil agente: un evaluador de expresiones aritméticas sin `eval` (parser de descenso recursivo, `^` asociativo por la derecha, `-2^2 = -4`, unarios repetidos y errores), con un límite de 32 000 tokens. El código generado se ejecutó contra 44 pruebas ocultas que el modelo no ve.
+
+| Modelo | Config | Resultado |
+|---|---|---|
+| Bonsai 2.5 27B | `xhigh`, sin DRY | ❌ Bucle de razonamiento, 32k tokens sin respuesta |
+| Bonsai 2.5 27B | `medium` + DRY | ⚠️ Termina (125 s), pero el código no compila |
+| **Bonsai 2.5 27B** | **`medium`, sin DRY (config actual)** | ✅ **44/44 pruebas ocultas** (267 s, 11 279 tokens) |
+| Qwen3.5-4B | DRY (config actual) | ⚠️ Termina (269 s), pero el código no compila |
+| Qwen3.5-4B | sin DRY | ❌ Bucle: la misma frase repetida 314 veces |
+| Qwen3.5-9B | DRY (config actual) | ❌ Sin bucle literal, pero reescribe el código hasta agotar los 32k |
+| Qwen3.5-9B | sin DRY | ❌ Bucle: la misma frase repetida 81 veces |
+
+**Conclusión:** usa Bonsai para código. DRY sí evita los bucles en los Qwen pequeños (sin él entran en bucle), pero no los convierte en buenos programadores para tareas con reglas sutiles. Es una sola ejecución por configuración y los modelos son probabilísticos, así que tómalo como indicativo.
 
 ## Descargas
 

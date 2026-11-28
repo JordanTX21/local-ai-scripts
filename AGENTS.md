@@ -54,6 +54,9 @@ Every model has two profiles, which must be kept in sync in three places:
 2. **Flash Attention CUDA kernels only exist for matching K/V types** (`q4_0/q4_0`, `q8_0/q8_0`, `f16/f16`, `bf16/bf16`).
 3. **DRY anti-loop sampler** (Qwen3.5-4B/9B only):
    `--dry-multiplier 0.8 --dry-base 1.75 --dry-allowed-length 8 --dry-penalty-last-n 4096 --dry-sequence-breaker none`.
+   Bonsai uses `--reasoning-effort medium` and NO DRY. With the template default `xhigh`, it looped on a coding
+   task (32k reasoning tokens, no answer). With DRY, its code had syntax errors, because DRY penalizes the
+   legitimate repetition in code. With `medium` and no DRY, it passed 44/44 hidden tests. Bonsai only supports `xhigh` or `medium`.
 4. **Bonsai `PTQ1_0` needs the PrismML fork.** Stock llama.cpp only loads `Q2_0`.
 5. Sampling: Qwen `temp 0.6 top-p 0.95 top-k 20 min-p 0`; Gemma `temp 1.0 top-k 64`; Bonsai `temp 1.0 top-p 0.95 top-k 20 min-p 0`.
 6. `.bat` files use CRLF and `.sh` files use LF (enforced by `.gitattributes`).

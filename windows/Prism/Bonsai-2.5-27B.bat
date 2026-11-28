@@ -43,6 +43,7 @@ if "%FAST%"=="1" (
     --presence-penalty 0.0 ^
     --repeat-penalty 1.0 ^
     --reasoning on ^
+    --reasoning-effort medium ^
     --log-verbosity 4 ^
     --host %HOST_ARG% ^
     --port %PORT_ARG% ^
