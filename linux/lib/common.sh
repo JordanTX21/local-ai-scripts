@@ -39,3 +39,9 @@ fi
 LLAMA_PATH="${LLAMA_PATH:-../bin/llama.cpp-v1.1.0-dev}"
 LLAMA_PRISM_PATH="${LLAMA_PRISM_PATH:-../bin/llama-prism-b12232-f702476}"
 MODELS_FOLDER="${MODELS_FOLDER:-../models}"
+
+# Impedir la suspension mientras llama-server este abierto (si hay systemd)
+INHIBIT=()
+if command -v systemd-inhibit >/dev/null 2>&1; then
+    INHIBIT=(systemd-inhibit --what=sleep:idle --who=llama-scripts --why="llama-server en ejecucion")
+fi

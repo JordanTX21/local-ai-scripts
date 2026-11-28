@@ -10,7 +10,7 @@ else
     CTX=262144; KV=q8_0; MMPROJ_DEV=(--mmproj-device none); ALIAS=Gemma-4-12B
 fi
 
-"$LLAMA_PATH/llama-server" \
+"${INHIBIT[@]}" "$LLAMA_PATH/llama-server" \
     -m "$MODEL_DIR/gemma-4-12B-it-qat-UD-Q4_K_XL.gguf" \
     --mmproj "$MODEL_DIR/mmproj-BF16.gguf" "${MMPROJ_DEV[@]}" \
     --model-draft "$MODEL_DIR/MTP/mtp-gemma-4-12B-it-Q4_0.gguf" \

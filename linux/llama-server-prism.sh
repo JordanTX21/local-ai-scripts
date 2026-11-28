@@ -3,7 +3,7 @@
 # Uso: ./llama-server-prism.sh [--PORT=8080] [--HOST=127.0.0.1]
 source "$(dirname "${BASH_SOURCE[0]}")/lib/common.sh" "$@"
 
-"$LLAMA_PRISM_PATH/llama-server" \
+"${INHIBIT[@]}" "$LLAMA_PRISM_PATH/llama-server" \
     --models-preset "$SCRIPT_DIR/presets-prism.ini" \
     --models-max 1 \
     --host "$HOST_ARG" \

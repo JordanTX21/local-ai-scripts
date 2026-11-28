@@ -57,11 +57,17 @@ Every model has two profiles, which must be kept in sync in three places:
    Bonsai uses `--reasoning-effort medium` and NO DRY. With the template default `xhigh`, it looped on a coding
    task (32k reasoning tokens, no answer). With DRY, its code had syntax errors, because DRY penalizes the
    legitimate repetition in code. With `medium` and no DRY, it passed 44/44 hidden tests. Bonsai only supports `xhigh` or `medium`.
+   Qwen3.6-35B uses `--reasoning-budget 16384` plus a closing message. Without a limit it overthinks
+   (32k tokens with no code); with 8k it delivers broken code; with 16k it passed 41/44 hidden tests.
+   A budget did not help Qwen3.5-9B on code.
 4. **Bonsai `PTQ1_0` needs the PrismML fork.** Stock llama.cpp only loads `Q2_0`.
 5. Sampling: Qwen `temp 0.6 top-p 0.95 top-k 20 min-p 0`; Gemma `temp 1.0 top-k 64`; Bonsai `temp 1.0 top-p 0.95 top-k 20 min-p 0`.
 6. `.bat` files use CRLF and `.sh` files use LF (enforced by `.gitattributes`).
 7. In `cmd`, `=` is an argument separator (`--PORT=8080` arrives as `--PORT` `8080`), and `shift` also
    shifts `%0`. `windows/lib/common.bat` handles both; don't reimplement argument parsing in individual scripts.
+8. **Sleep:** Windows suspends after 15 min idle, even while `llama-server` is generating. `common.bat` starts
+   `lib/keepawake.ps1`, which blocks system sleep (not display-off) while any `llama-server` is running.
+   On Linux, `common.sh` wraps `llama-server` in `systemd-inhibit` when it is available.
 
 ## Running
 

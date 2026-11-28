@@ -50,4 +50,7 @@ if exist "%SCRIPT_DIR%.env" (
 if "%LLAMA_PATH%"=="" set "LLAMA_PATH=..\bin\llama.cpp-v1.1.0-dev"
 if "%LLAMA_PRISM_PATH%"=="" set "LLAMA_PRISM_PATH=..\bin\llama-prism-b12232-f702476"
 if "%MODELS_FOLDER%"=="" set "MODELS_FOLDER=..\models"
+
+:: Impedir la suspension de Windows mientras llama-server este abierto
+start "" /b powershell -NoProfile -WindowStyle Hidden -ExecutionPolicy Bypass -File "%SCRIPT_DIR%windows\lib\keepawake.ps1"
 exit /b 0

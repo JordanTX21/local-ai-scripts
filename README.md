@@ -91,8 +91,8 @@ Cada modelo tiene dos perfiles. En el router se llaman `[Modelo]` y `[Modelo-fas
 
 | Perfil | Contexto | KV | Spec | tok/s | VRAM |
 |---|---|---|---|---|---|
-| `Qwen3.6-35B-A3B` | 262 144 | q8_0 | MTP, `n-cpu-moe 32` | ~55 | 11.3 GB |
-| `Qwen3.6-35B-A3B-fast` | 32 768 | f16 | MTP, `n-cpu-moe 26` | ~64 | 11.5 GB |
+| `Qwen3.6-35B-A3B` | 262 144 | q8_0 | MTP, `n-cpu-moe 32`, budget 16k | ~55 | 11.3 GB |
+| `Qwen3.6-35B-A3B-fast` | 32 768 | f16 | MTP, `n-cpu-moe 26`, budget 16k | ~60-64 | 11.5 GB |
 | `Qwen3.5-9B` | 131 072 | q8_0 | MTP + DRY | ~67 | 11.6 GB |
 | `Qwen3.5-9B-fast` | 32 768 | f16 | MTP + DRY | ~64-70 | 10.3 GB |
 | `Qwen3.5-4B` | 262 144 | q4_0 | MTP + DRY | ~76 | 11.2 GB |
@@ -135,6 +135,8 @@ Solo penaliza secuencias repetidas de más de 8 tokens dentro de los últimos 40
 - **Flash Attention en CUDA** solo tiene kernels para pares K/V iguales (`q4_0/q4_0`, `q8_0/q8_0`, `f16/f16`): no mezcles tipos de K y V.
 - **Qwen3.6-35B-A3B:** `n-cpu-moe` deja en CPU los expertos de las primeras N capas. Valores medidos: 32 en el perfil agente (con 30 la VRAM se llena sin ganar velocidad) y 26 en `fast` (con 24 desborda).
 - `--fit off` en todos: los valores se fijan a mano según las mediciones.
+- **Qwen3.6-35B: `--reasoning-budget 16384`** con un mensaje de cierre ("Ya razone suficiente. Ahora escribo la respuesta final."). Sin límite sobrepiensa: en la tarea de código agotó 32k tokens sin escribir nada. Con 8k entregó código roto; con 16k, 41/44. Puede recortar razonamientos útiles en problemas muy difíciles.
+- **Suspensión:** Windows suspende el PC a los 15 min sin actividad aunque `llama-server` esté generando, y una sesión larga se queda a medias. `windows/lib/common.bat` lanza `keepawake.ps1`, que bloquea la suspensión (la pantalla sí se apaga) mientras haya algún `llama-server` abierto, y se cierra solo después. El plan de energía no se toca. En Linux se usa `systemd-inhibit` si está disponible.
 
 ## Pruebas de código
 
@@ -149,8 +151,13 @@ Misma tarea en todos los modelos, con el perfil agente: un evaluador de expresio
 | Qwen3.5-4B | sin DRY | ❌ Bucle: la misma frase repetida 314 veces |
 | Qwen3.5-9B | DRY (config actual) | ❌ Sin bucle literal, pero reescribe el código hasta agotar los 32k |
 | Qwen3.5-9B | sin DRY | ❌ Bucle: la misma frase repetida 81 veces |
+| Qwen3.5-9B | DRY + presupuesto 8k | ❌ Sigue razonando en comentarios del código hasta agotar los 32k |
+| Qwen3.5-9B | DRY + presupuesto 16k | ❌ 9/44: mezcla tokens y strings (288 s) |
+| Qwen3.6-35B-A3B | sin límite | ❌ Sobrepensamiento: 32k tokens sin código (597 s) |
+| Qwen3.6-35B-A3B | presupuesto 8k | ❌ 6/44: recursión infinita `parse_power` ↔ `parse_factor` (182 s) |
+| **Qwen3.6-35B-A3B** | **presupuesto 16k (config actual)** | ✅ **41/44** (214 s). Falla `2^-1`: no admite el menos unario dentro del exponente |
 
-**Conclusión:** usa Bonsai para código. DRY sí evita los bucles en los Qwen pequeños (sin él entran en bucle), pero no los convierte en buenos programadores para tareas con reglas sutiles. Es una sola ejecución por configuración y los modelos son probabilísticos, así que tómalo como indicativo.
+**Conclusión:** para código, Bonsai (`medium`) y Qwen3.6-35B (presupuesto 16k) son los que funcionan. Los modelos grandes necesitan un freno al razonamiento: sin él sobrepiensan hasta agotar los tokens. DRY sí evita los bucles en los Qwen pequeños (sin él entran en bucle), pero no los convierte en buenos programadores para tareas con reglas sutiles, y un presupuesto de razonamiento tampoco. Es una sola ejecución por configuración y los modelos son probabilísticos, así que tómalo como indicativo.
 
 ## Descargas
 

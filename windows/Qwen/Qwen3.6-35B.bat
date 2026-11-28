@@ -35,6 +35,8 @@ if "%FAST%"=="1" (
     --spec-type draft-mtp ^
     --spec-draft-n-max 2 ^
     --reasoning on ^
+    --reasoning-budget 16384 ^
+    --reasoning-budget-message "Ya razone suficiente. Ahora escribo la respuesta final." ^
     --temp 0.6 ^
     --top-p 0.95 ^
     --top-k 20 ^

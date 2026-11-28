@@ -10,7 +10,7 @@ else
     CTX=131072; KV=q8_0; MMPROJ_DEV=(--mmproj-device none); ALIAS=Qwen3.5-9B
 fi
 
-"$LLAMA_PATH/llama-server" \
+"${INHIBIT[@]}" "$LLAMA_PATH/llama-server" \
     -m "$MODEL_DIR/Qwen3.5-9B-UD-Q6_K_XL.gguf" \
     --mmproj "$MODEL_DIR/mmproj-BF16.gguf" "${MMPROJ_DEV[@]}" \
     --image-min-tokens 1024 \

@@ -14,7 +14,7 @@ else
     SPEC=()
 fi
 
-"$LLAMA_PRISM_PATH/llama-server" \
+"${INHIBIT[@]}" "$LLAMA_PRISM_PATH/llama-server" \
     --model "$MODEL_DIR/Ternary-Bonsai-2.5-27B-PTQ1_0-mtp.gguf" \
     --mmproj "$MODEL_DIR/Ternary-Bonsai-2.5-27B-mmproj-Q8_0.gguf" "${MMPROJ_DEV[@]}" \
     --image-min-tokens 1024 \

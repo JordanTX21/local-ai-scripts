@@ -10,7 +10,7 @@ else
     CTX=262144; KV=q8_0; NCMOE=32; MMPROJ_DEV=(--mmproj-device none); ALIAS=Qwen3.6-35B-A3B
 fi
 
-"$LLAMA_PATH/llama-server" \
+"${INHIBIT[@]}" "$LLAMA_PATH/llama-server" \
     -m "$MODEL_DIR/Qwen3.6-35B-A3B-MXFP4_MOE.gguf" \
     --mmproj "$MODEL_DIR/mmproj-BF16.gguf" "${MMPROJ_DEV[@]}" \
     --image-min-tokens 1024 \
@@ -26,6 +26,8 @@ fi
     --spec-type draft-mtp \
     --spec-draft-n-max 2 \
     --reasoning on \
+    --reasoning-budget 16384 \
+    --reasoning-budget-message "Ya razone suficiente. Ahora escribo la respuesta final." \
     --temp 0.6 \
     --top-p 0.95 \
     --top-k 20 \
