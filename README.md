@@ -176,6 +176,26 @@ Ninguno entró en bucle (ninguna frase de 12 palabras se repite más de 2 veces)
 
 **Conclusión:** en razonamiento todos aciertan, y la diferencia está en la eficiencia. Gemma y Bonsai razonan de forma directa (~3 600-3 800 tokens). Los Qwen3.5 pequeños piensan 4 veces más, titubean y se corrigen sobre la marcha (el 4B se equivocó al plantear la ecuación de los trenes y el 9B se trabó con una resta), aunque al final llegan. Con razonamiento activado, Gemma es la opción más rápida para preguntas de este tipo.
 
+## Pruebas de visión
+
+Imagen sintética (generada con Chrome headless) con contenido conocido: una factura (OCR del número), una tabla de productos (calcular el total: **302.65**), figuras mezcladas para contar (**4** círculos rojos, **3** cuadrados azules, **2** triángulos verdes) y un gráfico de barras sin números (mes máximo **Abr**, mínimo **Mar**). La respuesta final se pide en JSON y se corrige automáticamente (7 datos).
+
+| Modelo | Perfil | Correctas | Total | Hasta empezar a generar |
+|---|---|---|---|---|
+| **Gemma-4-12B** | fast (visión en GPU) | ✅ 7/7 | **9.7 s** | 0.8 s |
+| | agente (visión en CPU) | ✅ 7/7 | 17.1 s | 0.7 s |
+| Bonsai 2.5 27B | fast | ✅ 7/7 | 12.4 s | 3.1 s |
+| | agente | ✅ 7/7 | 35.3 s | 14.7 s |
+| Qwen3.6-35B-A3B | fast | ✅ 7/7 | 16.6 s | 5.6 s |
+| | agente | ✅ 7/7 | 39.5 s | 15.8 s |
+| Qwen3.5-9B | fast | ✅ 7/7 | 23.1 s | 1.8 s |
+| | agente | ✅ 7/7 | 36.5 s | 11.5 s |
+| Qwen3.5-4B | fast | ⚠️ 1/7 (efecto de DRY) | 64.0 s | 1.2 s |
+| | agente | ✅ 7/7 | 140.4 s | 8.3 s |
+
+- **Todos interpretan bien la imagen.** El 1/7 del 4B `fast` no es un error de visión: el modelo escribió el JSON correcto mientras razonaba, y al repetirlo como respuesta final DRY penalizó la copia, así que metió un `-` delante de cada valor (`-302.65`, `-4`, `-Abr`...).
+- **Visión en CPU (perfil agente) frente a GPU (`fast`):** con imágenes de ~1 200 tokens (Qwen y Bonsai), la CPU añade unos **10-12 s** antes de empezar a responder. Gemma codifica cada imagen en solo 433 tokens y casi no lo nota. Si vas a pasar muchas imágenes, usa `--FAST`.
+
 ## Descargas
 
 ```bash
