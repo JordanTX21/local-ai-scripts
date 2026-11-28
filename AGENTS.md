@@ -2,120 +2,67 @@
 
 ## Project Overview
 
-Local LLM server infrastructure for running Qwen and Gemma models using llama.cpp. Scripts orchestrate llama-server.exe with model-specific configurations.
+Launch scripts and INI presets for running local LLMs with `llama-server`, tuned for an
+RTX 3060 12 GB + Ryzen 5 7600X (6c/12t) + 32 GB RAM. The monitors are connected to the
+motherboard (iGPU), so the full 12 GB of VRAM is available to models.
 
-## Setup Requirements
+Two llama.cpp builds are used:
 
-### 1. Prerequisites
+| Build | Path (`.env`) | Used for |
+|---|---|---|
+| Official llama.cpp v1.1.0 (self-compiled) | `LLAMA_PATH` | Qwen, Gemma (`presets.ini`) |
+| PrismML fork, release `prism-b12232-f702476` | `LLAMA_PRISM_PATH` | Bonsai 2.5 27B `PTQ1_0` (`presets-prism.ini`) |
 
-- **llama-server.exe**: Download from [llama.cpp releases](https://github.com/ggml-org/llama.cpp/releases)
-- **Model files (.gguf)**: Download from HuggingFace (Qwen/Gemma series)
-- **Environment variable file**: Copy `.env.example` → `.env` and configure paths
-
-### 2. Model Downloads
-
-**Qwen Series** (MTP variants):
-- Qwen3.6-35B-A3B: https://huggingface.co/unsloth/Qwen3.6-35B-A3B-MTP-GGUF
-- Qwen3.5-9B-MTP: https://huggingface.co/unsloth/Qwen3.5-9B-MTP-GGUF  
-- Qwen3.5-4B-MTP: https://huggingface.co/unsloth/Qwen3.5-4B-MTP-GGUF
-
-**Gemma Series**:
-- Gemma-4-12B: https://huggingface.co/unsloth/gemma-4-12B-it-qat-GGUF
-
-### 3. Directory Structure
+## Layout
 
 ```
 scripts/
-├── presets.ini              # Shared model configs for generic scripts
-├── .env                     # Environment variables (must be created)
-├── llama-server.bat         # Generic Windows launcher
-├── presets.ini              # Model configurations
-├── linux/                   # Linux-specific scripts
-│   └── llama-server.sh
-└── windows/                 # Windows-specific scripts
-    └── Qwen/               # Model-specific batch files
-        ├── Qwen3.6-35B.bat
-        ├── Qwen3.5-9B.bat
-        └── Qwen3.5-4B.bat
+├── .env / .env.example          # LLAMA_PATH, LLAMA_PRISM_PATH, MODELS_FOLDER (relative to scripts/)
+├── presets.ini                  # router presets, official build
+├── presets-prism.ini            # router presets, PrismML fork
+├── windows/
+│   ├── lib/common.bat           # shared arg parsing (--PORT, --HOST, --FAST) + .env loading
+│   ├── llama-server.bat         # router: presets.ini
+│   ├── llama-server-prism.bat   # router: presets-prism.ini
+│   ├── Qwen/  Gemma/  Prism/    # one script per model
+└── linux/                       # same structure in bash (lib/common.sh)
 ```
 
-## How to Run
+## Profiles
 
-### Generic Scripts (use presets.ini)
+Every model has two profiles, which must be kept in sync in three places:
+`presets*.ini`, `windows/<Family>/<Model>.bat` and `linux/<Family>/<Model>.sh`.
+
+- `[Model]` (default script run): agent/coding. Longest context that fits in dedicated VRAM, KV `q8_0`
+  (`q4_0` where needed to reach 262k), `--mmproj-device none` (vision on CPU).
+- `[Model-fast]` (`--FAST`): chat. 32k-65k context, KV `f16`, vision on GPU.
+
+| Model | Agent profile | Fast profile |
+|---|---|---|
+| Qwen3.6-35B-A3B MXFP4 | 262k q8_0, `n-cpu-moe 32`, MTP | 32k f16, `n-cpu-moe 26`, MTP |
+| Qwen3.5-9B UD-Q6_K_XL | 131k q8_0, MTP, DRY | 32k f16, MTP, DRY |
+| Qwen3.5-4B UD-Q8_K_XL | 262k q4_0, MTP, DRY | 65k f16, MTP, DRY |
+| Gemma-4-12B QAT UD-Q4_K_XL | 262k q8_0, draft MTP | 32k f16, draft MTP |
+| Bonsai-2.5-27B PTQ1_0-mtp | 262k q4_0, no MTP | 65k q8_0, MTP |
+
+## Rules when changing configs
+
+1. **Everything must fit in dedicated VRAM.** If it doesn't, the NVIDIA driver silently spills into
+   shared memory and decode speed drops to about half. Check the "Shared Usage" counter for the NVIDIA adapter
+   (`\GPU Adapter Memory(*)\Shared Usage`). Baseline is ~200-650 MiB; anything well above that is a spill.
+   The KV cache is allocated in full at load time, so a profile that fits at startup also fits with a full context.
+2. **Flash Attention CUDA kernels only exist for matching K/V types** (`q4_0/q4_0`, `q8_0/q8_0`, `f16/f16`, `bf16/bf16`).
+3. **DRY anti-loop sampler** (Qwen3.5-4B/9B only):
+   `--dry-multiplier 0.8 --dry-base 1.75 --dry-allowed-length 8 --dry-penalty-last-n 4096 --dry-sequence-breaker none`.
+4. **Bonsai `PTQ1_0` needs the PrismML fork.** Stock llama.cpp only loads `Q2_0`.
+5. Sampling: Qwen `temp 0.6 top-p 0.95 top-k 20 min-p 0`; Gemma `temp 1.0 top-k 64`; Bonsai `temp 1.0 top-p 0.95 top-k 20 min-p 0`.
+6. `.bat` files use CRLF and `.sh` files use LF (enforced by `.gitattributes`).
+7. In `cmd`, `=` is an argument separator (`--PORT=8080` arrives as `--PORT` `8080`), and `shift` also
+   shifts `%0`. `windows/lib/common.bat` handles both; don't reimplement argument parsing in individual scripts.
+
+## Running
 
 ```cmd
-# Default preset
-llama-server.bat
-
-# Specific port
-llama-server.bat --PORT=1234
-
-# Network accessible
-llama-server.bat --PORT=8080 --HOST=0.0.0.0
+windows\llama-server.bat [--PORT=8080] [--HOST=127.0.0.1]
+windows\Qwen\Qwen3.5-9B.bat [--FAST] [--PORT=8080] [--HOST=0.0.0.0]
 ```
-
-### Model-Specific Scripts (auto-loads model paths)
-
-```cmd
-# Default configuration
-Qwen3.5-4B.bat
-
-# Custom port
-Qwen3.6-35B-A3B.bat --PORT=1234
-```
-
-### Model-Specific Parameters
-
-Qwen models require:
-- `--reasoning on`
-- `--cache-type-k q8_0` / `--cache-type-v q8_0`
-- `--spec-type draft-mtp`
-- `--temp 0.6`
-- `--top-p 0.95`
-- `--top-k 20`
-
-## Configuration
-
-### .env Variables
-
-| Variable | Description | Default |
-|----------|-------------|---------|
-| `LLAMA_PATH` | Path to llama-server.exe | `..\bin\llama-b10107-bin-win-cuda-13.3-x64` |
-| `MODELS_FOLDER` | Models directory | `..\models` |
-| `CONTEXT_WINDOW` | Default context size | `131072` |
-
-### presets.ini Format
-
-```ini
-[ModelName]
-model               = <path-to-gguf>
-mmproj              = <path-to-mmproj>
-reasoning           = 1
-cache-type-k        = q8_0
-cache-type-v        = q8_0
-spec-type           = draft-mtp
-temp                = 0.6
-top-k               = 20
-```
-
-## Key Differences
-
-| Aspect | Generic Scripts | Model-Specific Scripts |
-|--------|----------------|------------------------|
-| Config source | `presets.ini` | Direct command-line args |
-| Model path | From preset | Explicitly defined |
-| mmproj | Auto-detected from preset | Explicitly defined |
-
-## Important Notes
-
-1. **Execute from `scripts/` directory**: Scripts use relative paths from this location.
-2. **Multimodal models**: Qwen and Gemma require `mmproj` files. Scripts auto-load if present.
-3. **Windows vs Linux**: Path separators differ (`\` vs `/`), env loading differs (`set` vs `source`).
-4. **Context window**: Set in `.env` (default: 131072 tokens).
-5. **OpenCode integration**: Configured in `agents-settings/opencode.json` with model providers for Qwen/Gemma.
-
-## OpenCode Configuration
-
-- **MCP servers**: Playwright (local), Context7 (local)
-- **Model providers**: Configured for Qwen3.5-9B, Qwen3.6-35B-A3B, Qwen3.5-4B, Gemma-4-12B
-- **Server**: Port 4096, hostname 0.0.0.0, MDNS enabled

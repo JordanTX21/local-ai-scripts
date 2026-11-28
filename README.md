@@ -1,245 +1,149 @@
 # Llama.cpp Scripts
 
-Colección de scripts para ejecutar servidores locales con diferentes modelos usando `llama-server.exe` (Windows) y `llama-server` (Linux).
+Scripts y presets para ejecutar modelos locales con `llama-server`, ajustados para:
 
-## Estructura del Proyecto
+| Componente | Modelo |
+|---|---|
+| GPU | NVIDIA RTX 3060 12 GB (los monitores conectados a la placa base para dejar la VRAM entera a los modelos) |
+| CPU | AMD Ryzen 5 7600X (6 núcleos / 12 hilos) |
+| RAM | 32 GB |
+
+## Estructura
 
 ```
 llama.cpp/
-├── scripts/
-│   ├── README.md
-│   ├── presets.ini              # Configuraciones compartidas por modelo
-│   ├── .env                      # Variables de entorno compartidas
-│   ├── llama-server.bat         # Script genérico Windows
-│   ├── linux/
-│   │   └── llama-server.sh       # Script genérico Linux
-│   └── windows/
-│       ├── llama-server.bat      # Script genérico Windows
-│       └── Qwen/
-│           ├── Qwen3.6-35B.bat
-│           ├── Qwen3.5-9B.bat
-│           └── Qwen3.5-4B.bat
+├── bin/
+│   ├── llama.cpp-v1.1.0-dev/            # llama.cpp oficial (compilado), para Qwen y Gemma
+│   └── llama-prism-b12232-f702476/      # fork PrismML (release oficial), para Bonsai PTQ1_0
 ├── models/
-│   ├── Qwen/
-│   │   ├── Qwen3.6-35B-A3B/
-│   │   ├── Qwen3.5-9B/
-│   │   └── Qwen3.5-4B/
-│   └── Gemma/
-│       └── Gemma4-12B/
-└── bin/
-    └── llama-b9803-bin-win-cuda-13.3-x64/
-        └── llama-server.exe
+│   ├── Qwen/Qwen3.6-35B-A3B/            # Qwen3.6-35B-A3B-MXFP4_MOE.gguf + mmproj-BF16.gguf
+│   ├── Qwen/Qwen3.5-9B/                 # Qwen3.5-9B-UD-Q6_K_XL.gguf + mmproj-BF16.gguf
+│   ├── Qwen/Qwen3.5-4B/                 # Qwen3.5-4B-UD-Q8_K_XL.gguf + mmproj-BF16.gguf
+│   ├── Gemma/Gemma4-12B/                # gemma-4-12B-it-qat-UD-Q4_K_XL.gguf + mmproj-BF16.gguf + MTP/mtp-gemma-4-12B-it-Q4_0.gguf
+│   └── Prism/Ternary-Bonsai-2.5-27B/    # Ternary-Bonsai-2.5-27B-PTQ1_0-mtp.gguf + mmproj-Q8_0.gguf
+└── scripts/
+    ├── .env                             # rutas (copiar de .env.example)
+    ├── presets.ini                      # router: Qwen y Gemma (build oficial)
+    ├── presets-prism.ini                # router: Bonsai (fork PrismML)
+    ├── windows/
+    │   ├── lib/common.bat               # argumentos y .env compartidos
+    │   ├── llama-server.bat             # router con presets.ini
+    │   ├── llama-server-prism.bat       # router con presets-prism.ini
+    │   ├── Qwen/Qwen3.6-35B.bat  Qwen3.5-9B.bat  Qwen3.5-4B.bat
+    │   ├── Gemma/Gemma-4-12B.bat
+    │   └── Prism/Bonsai-2.5-27B.bat
+    └── linux/                           # mismos scripts en .sh (+ llama-build.sh, openwebui-docker.sh)
 ```
 
 ## Configuración
 
-Para evitar modificar cada script cuando actualices la versión de `llama.cpp` u otras variables compartidas, el proyecto utiliza un archivo `.env`.
-
-1. Copia el archivo `.env.example` a `.env`
-2. Modifica `.env` con tus rutas personalizadas:
+Copia `.env.example` a `.env` y ajusta las rutas, que son relativas a `scripts/`. En Linux, las `\` se convierten a `/` automáticamente.
 
 ```env
-LLAMA_PATH="..\bin\llama-b9803-bin-win-cuda-13.3-x64"
+LLAMA_PATH="..\bin\llama.cpp-v1.1.0-dev"
+LLAMA_PRISM_PATH="..\bin\llama-prism-b12232-f702476"
 MODELS_FOLDER="..\models"
-CONTEXT_WINDOW=32000
 ```
 
 ## Uso
 
-Los scripts se dividen en dos categorías:
+Todos los scripts aceptan los mismos argumentos:
 
-### Scripts Genéricos
+| Argumento | Por defecto | Descripción |
+|---|---|---|
+| `--PORT=8080` | `8080` | Puerto |
+| `--HOST=127.0.0.1` | `127.0.0.1` | `0.0.0.0` para acceder desde la red local |
+| `--FAST` | — | Perfil de chat (solo en los scripts por modelo) |
 
-Ejecuta el script genérico pasando como argumentos el puerto (opcional) y el host (opcional):
-
-```cmd
-llama-server.bat [--PORT=8080] [--HOST=127.0.0.1]
-```
-
-**Nota:** Los scripts genéricos usan `presets.ini` para cargar las configuraciones del modelo.
-
-#### Ejemplos:
+### Router (varios modelos, se cargan bajo demanda)
 
 ```cmd
-:: Arranca usando la configuración de presets.ini (por defecto)
-llama-server.bat
-
-:: Arranca en el puerto 1234
-llama-server.bat --PORT=1234
-
-:: Arranca en el puerto 8080, accesible en la red local
-llama-server.bat --PORT=8080 --HOST=0.0.0.0
+windows\llama-server.bat              :: Qwen + Gemma (presets.ini)
+windows\llama-server-prism.bat        :: Bonsai (presets-prism.ini)
 ```
 
-### Scripts Específicos por Modelo
+El cliente elige el perfil con el campo `model` (`Qwen3.5-9B`, `Qwen3.5-9B-fast`, ...). Solo se carga un modelo a la vez (`--models-max 1`).
 
-Los scripts específicos (ej. `Qwen3.5-4B.bat`) cargan automáticamente:
-- La ruta al modelo GGUF específico
-- El archivo mmproj (multimodal) si existe
-- Parámetros personalizados según el modelo
+### Un solo modelo
 
 ```cmd
-Qwen3.5-4B.bat [--PORT=8080] [--HOST=127.0.0.1]
-```
-
-#### Ejemplos:
-
-```cmd
-:: Arranca Qwen3.5-4B en el puerto 8080 (por defecto) y localhost (por defecto)
-Qwen3.5-4B.bat
-
-:: Arranca Qwen3.5-4B en el puerto 1234
-Qwen3.5-4B.bat --PORT=1234
-
-:: Arranca Qwen3.5-4B en el puerto 8080, accesible en la red local
-Qwen3.5-4B.bat --PORT=8080 --HOST=0.0.0.0
-```
-
-## Cómo funcionan los scripts
-
-### Scripts Genéricos (llama-server.bat / llama-server.sh)
-
-1. Cargan `.env` para obtener rutas compartidas
-2. Cargan `presets.ini` usando `--models-preset`
-3. Ejecutan `llama-server` con las configuraciones del preset
-
-**Ejemplo de carga de presets.ini:**
-
-```batch
-# Windows
---models-preset "%SCRIPT_DIR%presets.ini"
+windows\Qwen\Qwen3.5-9B.bat                 :: perfil agente
+windows\Qwen\Qwen3.5-9B.bat --FAST          :: perfil chat
+windows\Prism\Bonsai-2.5-27B.bat --PORT=1234 --HOST=0.0.0.0
 ```
 
 ```bash
-# Linux
---models-preset "$SCRIPT_DIR/presets.ini"
+./linux/Qwen/Qwen3.5-9B.sh --FAST
 ```
 
-Los scripts genéricos leen `presets.ini` y cargan automáticamente las configuraciones de la sección `[Qwen3.5-4B]` o la primera sección disponible.
+## Perfiles
 
-### Parámetros de presets.ini (Documentación oficial)
+Cada modelo tiene dos perfiles. En el router se llaman `[Modelo]` y `[Modelo-fast]`; en los scripts por modelo, el segundo se activa con `--FAST`.
 
-Consulta la [documentación oficial de llama.cpp](https://github.com/ggml-org/llama.cpp/blob/master/docs/preset.md) para ver todos los parámetros disponibles.
+| | Agente (`[Modelo]`) | Chat (`[Modelo-fast]` / `--FAST`) |
+|---|---|---|
+| Uso | Agentes y código (OpenCode, etc.) | Chat y respuestas cortas o medianas |
+| Contexto | El más largo que cabe en VRAM | 32k – 65k |
+| KV cache | `q8_0` (o `q4_0` si hace falta para 262k) | `f16` (máxima calidad) |
+| Visión (mmproj) | En CPU (`--mmproj-device none`): deja la VRAM al contexto; las imágenes tardan más en procesarse | En GPU |
 
-### Scripts Específicos por Modelo (Qwen/*.bat)
+### Resultados medidos (RTX 3060 12 GB, sin monitores en la GPU)
 
-1. Cargan `.env` para obtener rutas compartidas
-2. Definen la ruta específica al modelo GGUF
-3. Definen el archivo mmproj si existe
-4. Aplican parámetros específicos del modelo
-5. Ejecutan `llama-server` directamente sin usar `presets.ini`
+| Perfil | Contexto | KV | Spec | tok/s | VRAM |
+|---|---|---|---|---|---|
+| `Qwen3.6-35B-A3B` | 262 144 | q8_0 | MTP, `n-cpu-moe 32` | ~55 | 11.3 GB |
+| `Qwen3.6-35B-A3B-fast` | 32 768 | f16 | MTP, `n-cpu-moe 26` | ~64 | 11.5 GB |
+| `Qwen3.5-9B` | 131 072 | q8_0 | MTP + DRY | ~67 | 11.6 GB |
+| `Qwen3.5-9B-fast` | 32 768 | f16 | MTP + DRY | ~64-70 | 10.3 GB |
+| `Qwen3.5-4B` | 262 144 | q4_0 | MTP + DRY | ~76 | 11.2 GB |
+| `Qwen3.5-4B-fast` | 65 536 | f16 | MTP + DRY | ~72 | 9.4 GB |
+| `Gemma-4-12B` | 262 144 | q8_0 | draft MTP | ~88 | 10.9 GB |
+| `Gemma-4-12B-fast` | 32 768 | f16 | draft MTP | ~92-100 | 8.3 GB |
+| `Bonsai-2.5-27B` | 262 144 | q4_0 | — | ~47 | 10.7 GB |
+| `Bonsai-2.5-27B-fast` | 65 536 | q8_0 | MTP | ~70 | 10.0 GB |
 
-**Ejemplo de configuración de modelo:**
+Velocidad de generación con un prompt corto y ~1 500 tokens de respuesta. Varía en cada ejecución según cuántos tokens acepte el draft MTP.
 
-```batch
-set MODEL_FOLDER="%MODELS_FOLDER%\Qwen\Qwen3.5-4B-MTP"
-set MODEL_PATH=%MODEL_FOLDER%\Qwen3.5-4B-UD-Q4_K_XL.gguf
-set MODEL_ALIAS=Qwen3.5-4B
+> **Regla:** todo debe caber en la VRAM *dedicada*. Si no cabe, el driver de NVIDIA usa memoria compartida (RAM) sin avisar y la velocidad cae casi a la mitad (Bonsai con MTP a 262k: 70 → 38 tok/s). Para comprobarlo: Administrador de tareas → Rendimiento → GPU 1 → *Memoria de GPU compartida*.
 
-%LLAMA_PATH%\llama-server.exe ^
-    -m %MODEL_PATH% ^
-    -mm %MODEL_FOLDER%\mmproj-BF16.gguf ^
-    --reasoning on ^
-    --cache-type-k q8_0 ^
-    --cache-type-v q8_0 ^
-    --spec-type draft-mtp ^
-    --temp 0.6 ^
-    --top-p 0.95 ^
-    --top-k 20 ^
-    ...
-    -a %MODEL_ALIAS%
-```
+## Decisiones de configuración
 
-## Descargas Necesarias
+### Anti-bucles (DRY) en Qwen3.5-4B y 9B
 
-### 1. Descargar Llama.cpp
-
-Puedes obtener la última versión precompilada de `llama.cpp` para Windows desde su repositorio oficial en GitHub:
-- [Llama.cpp Releases](https://github.com/ggml-org/llama.cpp/releases)
-
-Descarga el archivo zip correspondiente a tu sistema (generalmente el que incluye `bin-win-cuda` si usas NVIDIA) y extrae su contenido. Luego, asegúrate de actualizar la variable `LLAMA_PATH` en tu archivo `.env` para que apunte a la carpeta donde se encuentra `llama-server.exe`.
-
-### 2. Descargar Modelos
-
-Los scripts están configurados para usar modelos de diferentes familias. Puedes descargar los modelos requeridos desde HuggingFace:
-
-#### Qwen Series
-
-- **Qwen3.6-35B-A3B-MTP:** [https://huggingface.co/unsloth/Qwen3.6-35B-A3B-MTP-GGUF](https://huggingface.co/unsloth/Qwen3.6-35B-A3B-MTP-GGUF)
-- **Qwen3.5-9B-MTP:** [https://huggingface.co/unsloth/Qwen3.5-9B-MTP-GGUF](https://huggingface.co/unsloth/Qwen3.5-9B-MTP-GGUF)
-- **Qwen3.5-4B-MTP:** [https://huggingface.co/unsloth/Qwen3.5-4B-MTP-GGUF](https://huggingface.co/unsloth/Qwen3.5-4B-MTP-GGUF)
-
-#### Gemma Series
-
-- **Gemma-4-12B:** [https://huggingface.co/unsloth/gemma-4-12B-it-qat-GGUF](https://huggingface.co/unsloth/gemma-4-12B-it-qat-GGUF)
-
-Una vez descargados los archivos `.gguf`, colócalos respetando la estructura de carpetas especificada dentro de tu directorio de modelos (configurable vía `MODELS_FOLDER` en el `.env`).
-
-**Ejemplo de estructura de modelos:**
+Los Qwen3.5 pequeños con razonamiento activado pueden entrar en bucles infinitos que repiten el mismo texto (con MTP se nota porque la velocidad sube de golpe). Se evitan en tiempo de ejecución con el sampler **DRY**, sin tocar la temperatura ni el resto del sampling. Es una alternativa sin fine-tuning a la investigación de Liquid AI. Fuente: [video](https://www.youtube.com/watch?v=OSv6Lny0rV4) (min. 15:28).
 
 ```
-models/
-├── Qwen/
-│   ├── Qwen3.6-35B-A3B/
-│   │   └── Qwen3.6-35B-A3B-MXFP4_MOE.gguf
-│   ├── Qwen3.5-9B/
-│   │   ├── Qwen3.5-9B-UD-Q4_K_XL.gguf
-│   │   └── mmproj-BF16.gguf
-│   └── Qwen3.5-4B/
-│       ├── Qwen3.5-4B-UD-Q4_K_XL.gguf
-│       └── mmproj-BF16.gguf
-└── Gemma/
-    └── Gemma4-12B/
-        ├── gemma-4-12B-it-qat-UD-Q4_K_XL.gguf
-        └── mmproj-BF16.gguf
+--dry-multiplier 0.8 --dry-base 1.75 --dry-allowed-length 8
+--dry-penalty-last-n 4096 --dry-sequence-breaker none
 ```
 
-### Rendimiento de los Modelos Locales
+Solo penaliza secuencias repetidas de más de 8 tokens dentro de los últimos 4096, así que no afecta a repeticiones cortas legítimas como `==` o saltos de línea dobles.
 
-Los modelos locales utilizados en este proyecto compiten directamente con modelos de frontera de bajo nivel. Como se puede ver en la comparación de puntuaciones, las diferencias son menores de lo que muchos esperan:
+### Bonsai 2.5 27B (fork PrismML)
+
+- Archivo `PTQ1_0` (1.76 bits/peso, 5.9 GB): el más rápido en NVIDIA, pero **solo funciona con el [fork PrismML](https://github.com/PrismML-Eng/llama.cpp/releases)**. El llama.cpp oficial solo carga `Q2_0`.
+- Perfil agente = configuración del [video](https://www.youtube.com/watch?v=l9kGwmPO50A): contexto completo 262144, KV `q4_0`, visión en CPU, `--load-mode none`, `--fit off`, `threads 6/12`.
+- Se usa el archivo `-mtp.gguf`: sin flags de spec funciona como el normal. El perfil `fast` activa MTP con el perfil `cuda-consumer` de `presets/llama.cpp/mtp-cuda.json` del repo (`--spec-draft-n-min 0 --spec-draft-n-max 3 --spec-draft-p-min 0`). Con MTP, 262k no cabe en 12 GB.
+- Sampling de PrismML (modo thinking): `temp 1.0, top-p 0.95, top-k 20, min-p 0`.
+
+### Otras
+
+- **Flash Attention en CUDA** solo tiene kernels para pares K/V iguales (`q4_0/q4_0`, `q8_0/q8_0`, `f16/f16`): no mezcles tipos de K y V.
+- **Qwen3.6-35B-A3B:** `n-cpu-moe` deja en CPU los expertos de las primeras N capas. Valores medidos: 32 en el perfil agente (con 30 la VRAM se llena sin ganar velocidad) y 26 en `fast` (con 24 desborda).
+- `--fit off` en todos: los valores se fijan a mano según las mediciones.
+
+## Descargas
+
+```bash
+hf download unsloth/Qwen3.5-9B-MTP-GGUF Qwen3.5-9B-UD-Q6_K_XL.gguf mmproj-BF16.gguf --local-dir models/Qwen/Qwen3.5-9B
+hf download unsloth/Qwen3.5-4B-MTP-GGUF Qwen3.5-4B-UD-Q8_K_XL.gguf mmproj-BF16.gguf --local-dir models/Qwen/Qwen3.5-4B
+hf download unsloth/gemma-4-12B-it-qat-GGUF gemma-4-12B-it-qat-UD-Q4_K_XL.gguf mmproj-BF16.gguf MTP/mtp-gemma-4-12B-it-Q4_0.gguf --local-dir models/Gemma/Gemma4-12B
+hf download prism-ml/Ternary-Bonsai-2.5-27B-GGUF Ternary-Bonsai-2.5-27B-PTQ1_0-mtp.gguf Ternary-Bonsai-2.5-27B-mmproj-Q8_0.gguf --local-dir models/Prism/Ternary-Bonsai-2.5-27B
+hf download unsloth/Qwen3.6-35B-A3B-MTP-GGUF Qwen3.6-35B-A3B-MXFP4_MOE.gguf mmproj-BF16.gguf --local-dir models/Qwen/Qwen3.6-35B-A3B
+```
+
+Fork PrismML para Windows: descarga `llama-prism-<tag>-bin-win-cuda-13.3-x64.zip` y `cudart-llama-bin-win-cuda-13.3-x64.zip` de sus [releases](https://github.com/PrismML-Eng/llama.cpp/releases) y extrae los dos en la misma carpeta de `bin/`.
+
+### Rendimiento de los modelos locales
 
 ![Comparación de puntuaciones de modelos locales vs frontera](assets/image.png)
-
-Modelos como **Qwen3.6-35B-A3B**, **Qwen3.5-9B** y **Gemma-4-12B** se acercan notablemente a modelos como GPT-5.6 Luna y Claude Haiku, ofreciendo un rendimiento competitivo con la ventaja de privacidad y ejecución local.
-
-### 3. Configurar presets.ini
-
-El archivo `presets.ini` contiene configuraciones compartidas para todos los modelos. Cada sección representa un modelo diferente:
-
-```ini
-[Qwen3.5-4B]
-model               = ../models/Qwen/Qwen3.5-4B/Qwen3.5-4B-UD-Q4_K_XL.gguf
-mmproj              = ../models/Qwen/Qwen3.5-4B/mmproj-BF16.gguf
-reasoning           = 1
-cache-type-k        = q8_0
-cache-type-v        = q8_0
-cache-type-k-draft  = q8_0
-cache-type-v-draft  = q8_0
-spec-type           = draft-mtp
-spec-draft-n-max    = 2
-temp                = 0.6
-top-k               = 20
-parallel            = 1
-```
-
-Para usar un preset específico, los scripts genéricos cargan automáticamente la primera sección disponible.
-
-## Diferencias entre Windows y Linux
-
-| Aspecto | Windows (.bat) | Linux (.sh) |
-|---------|---------------|-------------|
-| Sintaxis de argumentos | `--PORT=8080` | `--PORT=8080` |
-| Rutas relativas | `..\models` | `../models` |
-| Carga de .env | `set "VAR=valor"` | `source .env` |
-| Ejecución | `llama-server.bat` | `./llama-server.sh` |
-| Scripts modelo | `Qwen/*.bat` | `linux/llama-server.sh` (genérico) |
-
-## Notas Importantes
-
-1. **Scripts genéricos vs específicos:** Los scripts genéricos usan `presets.ini`, mientras que los scripts específicos cargan las configuraciones directamente en el comando.
-
-2. **Rutas relativas:** Los scripts usan rutas relativas desde la carpeta `scripts/`. Asegúrate de ejecutarlos desde ahí o ajusta las rutas en `.env`.
-
-3. **Modelos multimodales:** Los modelos Qwen y Gemma requieren un archivo `mmproj` adicional. Los scripts lo cargan automáticamente si existe.
-
-4. **Context window:** La variable `CONTEXT_WINDOW` en `.env` define el tamaño del contexto por defecto (por defecto: 32000 tokens).

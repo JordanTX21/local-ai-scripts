@@ -1,64 +1,54 @@
 @echo off
 setlocal
+:: Qwen3.5-4B UD-Q8_K_XL + MTP + vision, con anti-bucles DRY.
+:: Uso: Qwen3.5-4B.bat [--PORT=8080] [--HOST=127.0.0.1] [--FAST]
+call "%~dp0..\lib\common.bat" %*
 
-set PORT_ARG=8080
-set HOST_ARG=127.0.0.1
-
-:parse_args
-if "%~1"=="" goto end_parse_args
-for /f "tokens=1,2 delims==" %%a in ("%~1") do (
-    if /i "%%a"=="--PORT" set PORT_ARG=%%b
-    if /i "%%a"=="--HOST" set HOST_ARG=%%b
-)
-shift
-goto parse_args
-:end_parse_args
-
-set SCRIPT_DIR=%~dp0..\..\
-:: 1. FORZAR EL DIRECTORIO DE TRABAJO A LA CARPETA DEL SCRIPT
-cd /d "%SCRIPT_DIR%"
-
-if exist "%SCRIPT_DIR%.env" (
-    for /f "usebackq eol=# tokens=1,* delims==" %%A in ("%SCRIPT_DIR%.env") do (
-        set "%%A=%%~B"
-    )
+set "MODEL_DIR=%MODELS_FOLDER%\Qwen\Qwen3.5-4B"
+if "%FAST%"=="1" (
+    set "CTX=65536"
+    set "KV=f16"
+    set "MMPROJ_DEV="
+    set "ALIAS=Qwen3.5-4B-fast"
+) else (
+    set "CTX=262144"
+    set "KV=q4_0"
+    set "MMPROJ_DEV=--mmproj-device none"
+    set "ALIAS=Qwen3.5-4B"
 )
 
-if "%LLAMA_PATH%"=="" set LLAMA_PATH="..\bin\llama-b9803-bin-win-cuda-13.3-x64"
-if "%MODELS_FOLDER%"=="" set MODELS_FOLDER="..\models"
-
-set ROOT=%SCRIPT_DIR%..
-
-set MODEL_FOLDER="%MODELS_FOLDER%\Qwen\Qwen3.5-4B"
-set MODEL_PATH=%MODEL_FOLDER%\Qwen3.5-4B-UD-Q4_K_XL.gguf
-set MODEL_ALIAS=Qwen3.5-4B
-if "%CONTEXT_WINDOW%"=="" set CONTEXT_WINDOW=32000
-
-:: 2. Ahora las rutas relativas funcionarán perfectamente siempre
-%LLAMA_PATH%\llama-server.exe ^
--m %MODEL_PATH% ^
--mm %MODEL_FOLDER%\mmproj-BF16.gguf ^
--ngl 999 ^
---fit off ^
--c %CONTEXT_WINDOW% ^
---reasoning on ^
---cache-type-k q8_0 ^
---cache-type-v q8_0 ^
---cache-type-k-draft q8_0 ^
---cache-type-v-draft q8_0 ^
---spec-type draft-mtp ^
---spec-draft-n-max 2 ^
---temp 0.6 ^
---top-p 0.95 ^
---top-k 20 ^
---min-p 0.0 ^
---presence-penalty 0.0 ^
---repeat-penalty 1.0 ^
--np 1 ^
--lv 4 ^
---image-min-tokens 1024 ^
---cache-idle-slots ^
---kv-unified ^
---host %HOST_ARG% ^
---port %PORT_ARG% ^
--a %MODEL_ALIAS%
+"%LLAMA_PATH%\llama-server.exe" ^
+    -m "%MODEL_DIR%\Qwen3.5-4B-UD-Q8_K_XL.gguf" ^
+    --mmproj "%MODEL_DIR%\mmproj-BF16.gguf" %MMPROJ_DEV% ^
+    --image-min-tokens 1024 ^
+    -ngl 999 ^
+    --fit off ^
+    -fa on ^
+    -c %CTX% ^
+    --cache-type-k %KV% ^
+    --cache-type-v %KV% ^
+    --cache-type-k-draft %KV% ^
+    --cache-type-v-draft %KV% ^
+    --spec-type draft-mtp ^
+    --spec-draft-n-max 2 ^
+    --reasoning on ^
+    --temp 0.6 ^
+    --top-p 0.95 ^
+    --top-k 20 ^
+    --min-p 0.0 ^
+    --presence-penalty 0.0 ^
+    --repeat-penalty 1.0 ^
+    --dry-multiplier 0.8 ^
+    --dry-base 1.75 ^
+    --dry-allowed-length 8 ^
+    --dry-penalty-last-n 4096 ^
+    --dry-sequence-breaker none ^
+    -np 1 ^
+    --kv-unified ^
+    --cache-idle-slots ^
+    --threads 6 ^
+    --threads-batch 12 ^
+    -lv 4 ^
+    --host %HOST_ARG% ^
+    --port %PORT_ARG% ^
+    -a %ALIAS%
