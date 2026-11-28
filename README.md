@@ -160,6 +160,22 @@ Misma tarea en todos los modelos, con el perfil agente: un evaluador de expresio
 
 **Conclusión:** para código funcionan Gemma-4-12B (el más rápido, sin ajustes), Bonsai (`medium`, el único con 44/44) y Qwen3.6-35B (presupuesto 16k). El caso `2^-1` que fallan Gemma y el 35B era ambiguo en el enunciado. Los modelos grandes necesitan un freno al razonamiento: sin él sobrepiensan hasta agotar los tokens. DRY sí evita los bucles en los Qwen pequeños (sin él entran en bucle), pero no los convierte en buenos programadores para tareas con reglas sutiles, y un presupuesto de razonamiento tampoco. Es una sola ejecución por configuración y los modelos son probabilísticos, así que tómalo como indicativo.
 
+## Pruebas de razonamiento
+
+Misma pregunta en todos los modelos, con el perfil agente y razonamiento activado. Son tres problemas con respuesta verificable: un conteo modular (n² + n + 1 divisible por 7 con n ≤ 1000 → **286**), la probabilidad de que tres dados sumen 10 (**1/8**) y el cruce de dos trenes con salidas desfasadas (**11:00, a 160 km de A**).
+
+| Modelo | Config | Respuestas | Tokens | Tiempo | tok/s |
+|---|---|---|---|---|---|
+| **Gemma-4-12B** | por defecto | ✅ ✅ ✅ | **3 758** | **36 s** | 106 |
+| Bonsai 2.5 27B | `effort medium` | ✅ ✅ ✅ | 3 611 | 80 s | 46 |
+| Qwen3.6-35B-A3B | presupuesto 16k (no llegó a activarse) | ✅ ✅ ✅ | 8 204 | 141 s | 60 |
+| Qwen3.5-4B | DRY | ✅ ✅ ✅ | 15 491 | 202 s | 77 |
+| Qwen3.5-9B | DRY | ✅ ✅ ✅ | 14 941 | 221 s | 68 |
+
+Ninguno entró en bucle (ninguna frase de 12 palabras se repite más de 2 veces) y todos terminaron solos (`stop`).
+
+**Conclusión:** en razonamiento todos aciertan, y la diferencia está en la eficiencia. Gemma y Bonsai razonan de forma directa (~3 600-3 800 tokens). Los Qwen3.5 pequeños piensan 4 veces más, titubean y se corrigen sobre la marcha (el 4B se equivocó al plantear la ecuación de los trenes y el 9B se trabó con una resta), aunque al final llegan. Con razonamiento activado, Gemma es la opción más rápida para preguntas de este tipo.
+
 ## Descargas
 
 ```bash
