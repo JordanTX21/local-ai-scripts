@@ -121,6 +121,9 @@ Solo penaliza secuencias repetidas de más de 8 tokens dentro de los últimos 40
 
 **Contrapartida medida en código:** el código repite secuencias largas de forma legítima (líneas `append(...)` casi iguales, nombres de variables), y DRY puede empujar al modelo a "variar" donde no debe. Resultado: errores de sintaxis. Por eso DRY se mantiene en los Qwen pequeños, pensados para chat y razonamiento, y **no se usa en Bonsai**, que es el modelo para código. Ver [Pruebas de código](#pruebas-de-código).
 
+**Variante probada y descartada: separadores por defecto** (`
+`, `:`, `"`, `*` en lugar de `none`). Evita que DRY estropee el JSON, pero deja pasar los bucles de varias líneas: con el salto de línea como separador, DRY solo ve repeticiones dentro de una línea, y en los bucles lo que se repite es el bloque de líneas cortas. En la tarea de código el 4B volvió a entrar en bucle (la misma frase 455 veces). Por eso se mantiene `none`. Si necesitas JSON exacto o código, usa Gemma, Bonsai o el 35B en lugar del 4B o el 9B.
+
 ### Bonsai 2.5 27B (fork PrismML)
 
 - Archivo `PTQ1_0` (1.76 bits/peso, 5.9 GB): el más rápido en NVIDIA, pero **solo funciona con el [fork PrismML](https://github.com/PrismML-Eng/llama.cpp/releases)**. El llama.cpp oficial solo carga `Q2_0`.
