@@ -5,7 +5,7 @@ source "$(dirname "${BASH_SOURCE[0]}")/../lib/common.sh" "$@"
 
 MODEL_DIR="$MODELS_FOLDER/Gemma/Gemma4-12B"
 if [ "$FAST" = 1 ]; then
-    CTX=32768;  KV=f16;  MMPROJ_DEV=();                      ALIAS=Gemma-4-12B-fast
+    CTX=131072; KV=f16;  MMPROJ_DEV=();                      ALIAS=Gemma-4-12B-fast
 else
     CTX=262144; KV=q8_0; MMPROJ_DEV=(--mmproj-device none); ALIAS=Gemma-4-12B
 fi

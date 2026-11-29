@@ -3,7 +3,7 @@
   "models": {
     "Qwen3.5-4B":      { "script": "Qwen/Qwen3.5-4B",        "alias": "Qwen3.5-4B",      "ctx_agent": 262144, "ctx_fast": 65536 },
     "Qwen3.5-9B":      { "script": "Qwen/Qwen3.5-9B",        "alias": "Qwen3.5-9B",      "ctx_agent": 131072, "ctx_fast": 32768 },
-    "Gemma-4-12B":     { "script": "Gemma/Gemma-4-12B",      "alias": "Gemma-4-12B",     "ctx_agent": 262144, "ctx_fast": 32768 },
+    "Gemma-4-12B":     { "script": "Gemma/Gemma-4-12B",      "alias": "Gemma-4-12B",     "ctx_agent": 262144, "ctx_fast": 131072 },
     "Qwen3.6-35B-A3B": { "script": "Qwen/Qwen3.6-35B",       "alias": "Qwen3.6-35B-A3B", "ctx_agent": 262144, "ctx_fast": 32768 },
     "Bonsai-2.5-27B":  { "script": "Prism/Bonsai-2.5-27B",   "alias": "Bonsai-2.5-27B",  "ctx_agent": 262144, "ctx_fast": 65536 }
   }

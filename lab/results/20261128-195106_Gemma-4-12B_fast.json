@@ -1,0 +1,52 @@
+{
+  "model": "Gemma-4-12B",
+  "profile": "fast",
+  "started": "2026-11-28T19:51:06",
+  "host": "JordanTX21",
+  "results": [
+    {
+      "ok": true,
+      "score": "101.0 tok/s",
+      "metrics": {
+        "seconds": 15.003951072692871,
+        "gen_tokens": 1500,
+        "tok_s": 101.02283089020725,
+        "prompt_tok_s": 306.45770527321065,
+        "draft_accepted": 1075,
+        "draft_total": 1693,
+        "vram_used_mib": 10045,
+        "vram_total_mib": 12288,
+        "gpu_dedicated_mib": 10050,
+        "gpu_shared_mib": 394,
+        "spill": false
+      },
+      "test": "bench"
+    },
+    {
+      "ok": true,
+      "score": "7/7",
+      "metrics": {
+        "seconds": 11.981689691543579,
+        "finish": "stop",
+        "gen_tokens": 1277,
+        "tok_s": 111.86793411750182,
+        "reasoning_chars": 3117,
+        "content_chars": 378,
+        "max_12gram_repeats": 2,
+        "prompt_tokens": 426,
+        "seconds_to_first_token": 0.5753826915435791,
+        "answer": {
+          "factura": "4827",
+          "total": 302.65,
+          "circulos_rojos": 4,
+          "cuadrados_azules": 3,
+          "triangulos_verdes": 2,
+          "mes_max": "Abr",
+          "mes_min": "Mar"
+        },
+        "wrong": []
+      },
+      "test": "vision"
+    }
+  ]
+}

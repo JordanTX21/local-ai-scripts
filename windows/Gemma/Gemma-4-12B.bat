@@ -6,7 +6,7 @@ call "%~dp0..\lib\common.bat" %*
 
 set "MODEL_DIR=%MODELS_FOLDER%\Gemma\Gemma4-12B"
 if "%FAST%"=="1" (
-    set "CTX=32768"
+    set "CTX=131072"
     set "KV=f16"
     set "MMPROJ_DEV="
     set "ALIAS=Gemma-4-12B-fast"

@@ -84,7 +84,7 @@ Cada modelo tiene dos perfiles. En el router se llaman `[Modelo]` y `[Modelo-fas
 | | Agente (`[Modelo]`) | Chat (`[Modelo-fast]` / `--FAST`) |
 |---|---|---|
 | Uso | Agentes y código (OpenCode, etc.) | Chat y respuestas cortas o medianas |
-| Contexto | El más largo que cabe en VRAM | 32k – 65k |
+| Contexto | El más largo que cabe en VRAM | 32k – 131k (sin perder la calidad f16) |
 | KV cache | `q8_0` (o `q4_0` si hace falta para 262k) | `f16` (máxima calidad) |
 | Visión (mmproj) | En CPU (`--mmproj-device none`): deja la VRAM al contexto; las imágenes tardan más en procesarse | En GPU |
 
@@ -99,7 +99,7 @@ Cada modelo tiene dos perfiles. En el router se llaman `[Modelo]` y `[Modelo-fas
 | `Qwen3.5-4B` | 262 144 | q4_0 | MTP + DRY | ~76 | 11.2 GB |
 | `Qwen3.5-4B-fast` | 65 536 | f16 | MTP + DRY | ~72 | 9.4 GB |
 | `Gemma-4-12B` | 262 144 | q8_0 | draft MTP | ~88 | 10.9 GB |
-| `Gemma-4-12B-fast` | 32 768 | f16 | draft MTP | ~92-100 | 8.3 GB |
+| `Gemma-4-12B-fast` | 131 072 | f16 | draft MTP | ~99-104 | 10.0 GB |
 | `Bonsai-2.5-27B` | 262 144 | q4_0 | `effort medium` | ~43-47 | 10.7 GB |
 | `Bonsai-2.5-27B-fast` | 65 536 | q8_0 | MTP, `effort medium` | ~70 | 10.0 GB |
 

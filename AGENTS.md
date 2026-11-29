@@ -35,14 +35,15 @@ Every model has two profiles, which must be kept in sync in three places:
 
 - `[Model]` (default script run): agent/coding. Longest context that fits in dedicated VRAM, KV `q8_0`
   (`q4_0` where needed to reach 262k), `--mmproj-device none` (vision on CPU).
-- `[Model-fast]` (`--FAST`): chat. 32k-65k context, KV `f16`, vision on GPU.
+- `[Model-fast]` (`--FAST`): chat. KV `f16`, vision on GPU, and the largest context that still fits with ~2 GB to spare (32k-131k).
+  The context size does not affect speed with short conversations; it only reserves VRAM.
 
 | Model | Agent profile | Fast profile |
 |---|---|---|
 | Qwen3.6-35B-A3B MXFP4 | 262k q8_0, `n-cpu-moe 32`, MTP | 32k f16, `n-cpu-moe 26`, MTP |
 | Qwen3.5-9B UD-Q6_K_XL | 131k q8_0, MTP, DRY | 32k f16, MTP, DRY |
 | Qwen3.5-4B UD-Q8_K_XL | 262k q4_0, MTP, DRY | 65k f16, MTP, DRY |
-| Gemma-4-12B QAT UD-Q4_K_XL | 262k q8_0, draft MTP | 32k f16, draft MTP |
+| Gemma-4-12B QAT UD-Q4_K_XL | 262k q8_0, draft MTP | 131k f16, draft MTP |
 | Bonsai-2.5-27B PTQ1_0-mtp | 262k q4_0, no MTP | 65k q8_0, MTP |
 
 ## Rules when changing configs
