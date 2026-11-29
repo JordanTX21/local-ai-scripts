@@ -1,0 +1,71 @@
+{
+  "date": "2026-11-29T10:29:01",
+  "engine": "qwen3-tts",
+  "model": "Qwen/Qwen3-TTS-12Hz-1.7B-Base",
+  "options": {
+    "seed": 0,
+    "attn": "sdpa"
+  },
+  "sample_rate": 24000,
+  "vram_base_mib": 175,
+  "vram_loaded_mib": 4646,
+  "vram_peak_mib": 5912,
+  "vram_net_peak_mib": 5737,
+  "load_s": 15.02,
+  "gen_total_s": 69.79,
+  "audio_total_s": 32.48,
+  "rtf_total": 2.149,
+  "first_short_s": 4.086,
+  "outputs": "C:\\local-ai\\voice\\outputs\\tts\\20261129-102751_qwen3-tts_Qwen3-TTS-12Hz-1.7B-Base",
+  "files": [
+    {
+      "id": "tts_01",
+      "secs": 4.086,
+      "audio_s": 2.0,
+      "rtf": 2.043,
+      "stt_hyp": "Claro, ahora mismo lo reviso.",
+      "stt_wer": 0.0
+    },
+    {
+      "id": "tts_02",
+      "secs": 12.221,
+      "audio_s": 5.36,
+      "rtf": 2.28,
+      "stt_hyp": "El servidor ya está funcionando en el puerto 8080 y el modelo tardó 12 segundos en cargar.",
+      "stt_wer": 0.0
+    },
+    {
+      "id": "tts_03",
+      "secs": 9.242,
+      "audio_s": 4.32,
+      "rtf": 2.139,
+      "stt_hyp": "¿Quieres que baje el contexto a la mitad o prefieres probar con un modelo más pequeño?",
+      "stt_wer": 0.0
+    },
+    {
+      "id": "tts_04",
+      "secs": 11.026,
+      "audio_s": 4.88,
+      "rtf": 2.259,
+      "stt_hyp": "La próxima revisión es el martes 14 de enero a las 4 y media de la tarde.",
+      "stt_wer": 0.0
+    },
+    {
+      "id": "tts_05",
+      "secs": 27.903,
+      "audio_s": 13.6,
+      "rtf": 2.052,
+      "stt_hyp": "Revisé los registros de la última hora y encontré dos errores de memoria. El primero ocurrió al cargar el modelo de visión y el segundo cuando el contexto superó los 100.000 tokens. Te recomiendo reducir el contexto o mover la visión al procesador.",
+      "stt_wer": 0.0
+    },
+    {
+      "id": "tts_06",
+      "secs": 5.315,
+      "audio_s": 2.32,
+      "rtf": 2.291,
+      "stt_hyp": "Listo, funcionó la primera, no lo puedo creer.",
+      "stt_wer": 0.1111
+    }
+  ],
+  "intelligibility_wer": 0.0091
+}

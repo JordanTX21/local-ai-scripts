@@ -1,0 +1,72 @@
+{
+  "date": "2026-11-29T10:23:40",
+  "engine": "chatterbox",
+  "model": "v3",
+  "options": {
+    "seed": 0,
+    "exaggeration": 0.5,
+    "cfg_weight": 0.5
+  },
+  "sample_rate": 24000,
+  "vram_base_mib": 175,
+  "vram_loaded_mib": 3724,
+  "vram_peak_mib": 4474,
+  "vram_net_peak_mib": 4299,
+  "load_s": 233.63,
+  "gen_total_s": 25.55,
+  "audio_total_s": 34.44,
+  "rtf_total": 0.742,
+  "first_short_s": 2.094,
+  "outputs": "C:\\local-ai\\voice\\outputs\\tts\\20261129-102315_chatterbox_v3",
+  "files": [
+    {
+      "id": "tts_01",
+      "secs": 2.094,
+      "audio_s": 2.16,
+      "rtf": 0.97,
+      "stt_hyp": "Claro, ahora mismo lo reviso.",
+      "stt_wer": 0.0
+    },
+    {
+      "id": "tts_02",
+      "secs": 4.392,
+      "audio_s": 5.56,
+      "rtf": 0.79,
+      "stt_hyp": "El servidor ya está funcionando en el puerto 8080 y el modelo tardó 12 segundos en cargar.",
+      "stt_wer": 0.0
+    },
+    {
+      "id": "tts_03",
+      "secs": 3.553,
+      "audio_s": 4.72,
+      "rtf": 0.753,
+      "stt_hyp": "¿Quieres que baje el contexto a la mitad o prefieres probar con un modelo más pequeño?",
+      "stt_wer": 0.0
+    },
+    {
+      "id": "tts_04",
+      "secs": 3.647,
+      "audio_s": 5.12,
+      "rtf": 0.712,
+      "stt_hyp": "La próxima revisión es el martes 14 de enero a las 4 y media de la tarde.",
+      "stt_wer": 0.0
+    },
+    {
+      "id": "tts_05",
+      "secs": 9.497,
+      "audio_s": 14.0,
+      "rtf": 0.678,
+      "stt_hyp": "Revisé los registros de la última hora y encontré dos errores de memoria. El primero ocurrió al cargar el modelo de visión y el segundo cuando el contexto superó los 100.000 tokens. Te recomiendo reducir el contexto o mover la visión al procesador.",
+      "stt_wer": 0.0
+    },
+    {
+      "id": "tts_06",
+      "secs": 2.364,
+      "audio_s": 2.88,
+      "rtf": 0.821,
+      "stt_hyp": "Listo, funcionó la primera, no lo puedo creer.",
+      "stt_wer": 0.1111
+    }
+  ],
+  "intelligibility_wer": 0.0091
+}

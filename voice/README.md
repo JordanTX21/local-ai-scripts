@@ -58,3 +58,51 @@ Con 8 audios y 240 palabras, cada palabra mal transcrita mueve el WER total unos
 - **Parakeet v3** detecta el idioma solo y no deja fijarlo. En el párrafo de 36 s se pasó al inglés a mitad ("in my computador… The idea is sencilla"), de ahí su WER total.
 - **Nemotron** necesita `target_lang` (con `en-US`, la transcripción en español se rompe). Con estos audios, `es-US` y `es-ES` dan el mismo resultado. Aquí se midió en modo offline (audio completo). Su ventaja es el streaming por fragmentos, que falta medir.
 - `int8_float16` da lo mismo que `int8` en esta GPU.
+- **Whisper con `--initial-prompt`** (vocabulario técnico: "llama.cpp, Gemma, Qwen… caché KV, f16…", sin los nombres propios de las pruebas): escribe bien "llama.cpp", "Gemma" y "f16". El WER no baja (5.8 %) porque las referencias están escritas como se pronuncian ("llama punto cpp", "efe dieciséis"), y en `stt_04` se perdió "dólares".
+
+### Streaming de Nemotron (`bench_stream.py`)
+
+```powershell
+..\voice\envs\nemo\Scripts\python.exe voice\stt\bench_stream.py --target-lang es-US
+```
+
+Reproduce el bucle `conformer_stream_step` del script oficial de NeMo y mide el cómputo de cada fragmento. **El streaming cache-aware solo funciona en float32**: ocupa 2.8 GB, frente a 1.7 GB en bf16 offline.
+
+| att_context_size | Fragmento | WER | Cómputo por paso (media / p95 / máx.) | Uso del tiempo real |
+|---|---|---|---|---|
+| [56,0] | 80 ms | 12.5 % | 38 / 55 / 66 ms | 47 % |
+| [56,1] | 160 ms | 10.8 % | 33 / 44 / 62 ms | 21 % |
+| [56,3] | 320 ms | 9.6 % | 33 / 44 / 57 ms | 10 % |
+| [56,6] | 560 ms | 9.2 % | 34 / 41 / 48 ms | 6 % |
+| [56,13] | 1120 ms | 7.5 % | 41 / 51 / 60 ms | 4 % |
+
+Cada palabra se conoce, como mucho, a "fragmento + cómputo" de haberla dicho.
+
+## Medición de TTS (`tts/bench_tts.py`)
+
+```powershell
+..\voice\envs\chatterbox\Scripts\python.exe voice\tts\bench_tts.py --engine chatterbox --model es-mx-latam
+..\voice\envs\qwen3-tts\Scripts\python.exe voice\tts\bench_tts.py --engine qwen3-tts --model Qwen/Qwen3-TTS-12Hz-1.7B-Base
+..\voice\envs\faster-whisper\Scripts\python.exe voice\tts\bench_tts.py --intelligibility   # WER de Whisper sobre los WAV generados
+..\voice\envs\faster-whisper\Scripts\python.exe voice\tts\bench_tts.py --report
+```
+
+Genera las 6 frases de `tts/sentences.json` clonando `voice/refs/ref_01.wav`. Mide la VRAM (NVML), la carga, el tiempo por frase y el RTF (tiempo de generación / duración del audio; menos de 1 es más rápido que tiempo real). Guarda los WAV en `voice/outputs/tts/<fecha>_<motor>_<modelo>/` para escucharlos.
+
+| Venv | Paquetes clave | Notas |
+|---|---|---|
+| `chatterbox` (Python 3.11) | torch 2.6.0 cu124 (índice cu124: el de PyPI es solo CPU), chatterbox-tts 0.1.7 **desde GitHub `master`** | El paquete de PyPI no tiene V3 ni `t3_model`. Para es-mx-latam: `from_local` con el T3 del paquete + `ve.pt`/`conds.pt` del repo base. Al `s3gen_v3.pt` le faltan `tokenizer._mel_filters` y `tokenizer.window` (buffers, no pesos), que se completan con un `S3Gen()` nuevo (`prepare_latam_dir()`). |
+| `qwen3-tts` (Python 3.12) | torch 2.11 cu128, qwen-tts | Sin flash-attn (difícil en Windows): `attn_implementation="sdpa"`. |
+| ZONOS3-Mini (`voice/src/ZONOS3-Mini`, ggml) | Compilado con VS 2026 + CUDA 13.2, `-DCMAKE_CUDA_ARCHITECTURES=86` (por defecto 90, H100) | Su librería Rust de normalización necesita el toolchain MSVC (`RUSTUP_TOOLCHAIN=stable-x86_64-pc-windows-msvc`); con GNU genera `.a` y el enlace falla. **Smart App Control bloquea los `.exe` compilados en local**: no se pudo ejecutar en Windows. |
+
+### Resultados (2026-11-29, sin LLM cargado, CPU libre)
+
+| Modelo | RTF | Frase corta (2 s de audio) | VRAM neta pico | Inteligibilidad (WER de Whisper) |
+|---|---|---|---|---|
+| Chatterbox Multilingual V3 | 0.74 | 2.1 s | 4.3 GB | 0.9 % |
+| Chatterbox es-mx-latam | 0.75 | 2.1 s | 4.3 GB | 0.9 % |
+| Qwen3-TTS 1.7B Base (sdpa) | 2.15 | 4.1 s | 5.7 GB | 0.9 % |
+| Qwen3-TTS 0.6B Base (sdpa) | 2.05 | 4.9 s | 3.6 GB | 0.9 % |
+
+- Qwen3-TTS 0.6B tarda lo mismo que 1.7B: el límite es el coste fijo de cada paso de generación, no el cálculo en la GPU. Una primera medición mientras se compilaba ZONOS (CPU al 100 %) dio RTF 3.7 y se descartó.
+- La inteligibilidad no los distingue (el único fallo es el mismo en todos: "a la primera" → "la primera"). El acento y la naturalidad hay que juzgarlos escuchando. Con 1120 ms el WER es mejor que en modo offline (8.8 %). Para saber cuándo el usuario terminó de hablar sigue haciendo falta un VAD.

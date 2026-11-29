@@ -1,0 +1,72 @@
+{
+  "date": "2026-11-29T10:27:27",
+  "engine": "chatterbox",
+  "model": "es-mx-latam",
+  "options": {
+    "seed": 0,
+    "exaggeration": 0.5,
+    "cfg_weight": 0.5
+  },
+  "sample_rate": 24000,
+  "vram_base_mib": 175,
+  "vram_loaded_mib": 3724,
+  "vram_peak_mib": 4480,
+  "vram_net_peak_mib": 4305,
+  "load_s": 19.06,
+  "gen_total_s": 25.93,
+  "audio_total_s": 34.6,
+  "rtf_total": 0.749,
+  "first_short_s": 2.056,
+  "outputs": "C:\\local-ai\\voice\\outputs\\tts\\20261129-102701_chatterbox_es-mx-latam",
+  "files": [
+    {
+      "id": "tts_01",
+      "secs": 2.056,
+      "audio_s": 2.12,
+      "rtf": 0.97,
+      "stt_hyp": "Claro, ahora mismo lo reviso.",
+      "stt_wer": 0.0
+    },
+    {
+      "id": "tts_02",
+      "secs": 4.649,
+      "audio_s": 5.92,
+      "rtf": 0.785,
+      "stt_hyp": "El servidor ya está funcionando en el puerto 8080 y el modelo tardó 12 segundos en cargar.",
+      "stt_wer": 0.0
+    },
+    {
+      "id": "tts_03",
+      "secs": 3.368,
+      "audio_s": 4.52,
+      "rtf": 0.745,
+      "stt_hyp": "¿Quieres que baje el contexto a la mitad o prefieres probar con un modelo más pequeño?",
+      "stt_wer": 0.0
+    },
+    {
+      "id": "tts_04",
+      "secs": 3.402,
+      "audio_s": 4.88,
+      "rtf": 0.697,
+      "stt_hyp": "La próxima revisión es el martes 14 de enero a las 4 y media de la tarde.",
+      "stt_wer": 0.0
+    },
+    {
+      "id": "tts_05",
+      "secs": 9.961,
+      "audio_s": 14.12,
+      "rtf": 0.705,
+      "stt_hyp": "Revisé los registros de la última hora y encontré dos errores de memoria. El primero ocurrió al cargar el modelo de visión y el segundo cuando el contexto superó los 100.000 tokens. Te recomiendo reducir el contexto o mover la visión al procesador.",
+      "stt_wer": 0.0
+    },
+    {
+      "id": "tts_06",
+      "secs": 2.49,
+      "audio_s": 3.04,
+      "rtf": 0.819,
+      "stt_hyp": "Listo, funcionó la primera, no lo puedo creer.",
+      "stt_wer": 0.1111
+    }
+  ],
+  "intelligibility_wer": 0.0091
+}

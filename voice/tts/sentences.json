@@ -1,0 +1,12 @@
+{
+  "_comment": "Frases de prueba de TTS. Las cifras van escritas con letras para que ningun motor dependa de su normalizador de texto. La voz de referencia es voice/refs/ref_01.wav (ref_text = su transcripcion).",
+  "ref_text": "El viernes por la tarde fuimos al mercado del centro. Había frutas de todos los colores: mangos, chirimoyas, fresas y unas naranjas enormes. Mientras pagábamos, empezó a llover con fuerza, así que nos quedamos un rato tomando un café caliente y conversando sobre el viaje que haremos en julio.",
+  "sentences": {
+    "tts_01": "Claro, ahora mismo lo reviso.",
+    "tts_02": "El servidor ya está funcionando en el puerto ocho mil ochenta y el modelo tardó doce segundos en cargar.",
+    "tts_03": "¿Quieres que baje el contexto a la mitad o prefieres probar con un modelo más pequeño?",
+    "tts_04": "La próxima revisión es el martes catorce de enero a las cuatro y media de la tarde.",
+    "tts_05": "Revisé los registros de la última hora y encontré dos errores de memoria. El primero ocurrió al cargar el modelo de visión, y el segundo cuando el contexto superó los cien mil tokens. Te recomiendo reducir el contexto o mover la visión al procesador.",
+    "tts_06": "¡Listo! Funcionó a la primera, no lo puedo creer."
+  }
+}

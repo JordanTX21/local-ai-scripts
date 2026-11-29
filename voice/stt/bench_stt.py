@@ -112,9 +112,11 @@ class FasterWhisper:
         from faster_whisper import WhisperModel
         self.model = WhisperModel(args.model, device="cuda", compute_type=args.compute_type)
         self.beam = args.beam_size
+        self.prompt = args.initial_prompt
 
     def transcribe(self, path):
-        segments, _ = self.model.transcribe(str(path), language="es", beam_size=self.beam, vad_filter=False)
+        segments, _ = self.model.transcribe(str(path), language="es", beam_size=self.beam, vad_filter=False,
+                                            initial_prompt=self.prompt)
         return " ".join(s.text.strip() for s in segments)  # el generador hace el trabajo al iterarlo
 
 
@@ -234,6 +236,8 @@ def report():
     rows = []
     for f in sorted(RESULTS.glob("*.json")):
         r = json.loads(f.read_text(encoding="utf-8"))
+        if "engine" not in r:  # resultados de bench_stream.py (otro formato)
+            continue
         opts = ", ".join(f"{k}={v}" for k, v in r["options"].items())
         rows.append(f"| {r['engine']} | {r['model']} | {opts} | {r['wer']:.1%} | {short_wer(r, refs):.1%} | {r['wer_no_accents']:.1%} | "
                     f"{r['rtf_total']:.3f} | {r['max_secs_short']:.2f} s | {r['vram_net_peak_mib']} MiB | {r['load_s']:.1f} s | {r['date'][:16]} |")
@@ -249,6 +253,7 @@ def main():
     ap.add_argument("--model")
     ap.add_argument("--compute-type", help="faster-whisper: int8, int8_float16, float16")
     ap.add_argument("--beam-size", type=int, default=None, help="faster-whisper (por defecto 5)")
+    ap.add_argument("--initial-prompt", help="faster-whisper: texto de contexto con vocabulario (p. ej. nombres de modelos)")
     ap.add_argument("--target-lang", help="nemo: codigo de idioma si el modelo lo pide (p. ej. es-ES)")
     ap.add_argument("--dtype", choices=["fp32", "bf16"], help="nemo: precision de los pesos (por defecto fp32)")
     ap.add_argument("--only", nargs="*", help="solo estos ids (stt_01 ...)")

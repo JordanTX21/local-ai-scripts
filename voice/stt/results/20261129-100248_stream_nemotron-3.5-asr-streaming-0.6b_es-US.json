@@ -1,0 +1,349 @@
+{
+  "date": "2026-11-29T10:02:48",
+  "model": "nvidia/nemotron-3.5-asr-streaming-0.6b",
+  "target_lang": "es-US",
+  "load_s": 29.6,
+  "dtype": "fp32",
+  "configs": [
+    {
+      "right": 0,
+      "chunk_ms": 80,
+      "wer": 0.125,
+      "step_ms_mean": 37.9,
+      "step_ms_p95": 55.4,
+      "step_ms_max": 65.6,
+      "load_bound_ratio": 0.474,
+      "vram_net_peak_mib": 2763,
+      "files": [
+        {
+          "id": "stt_01",
+          "wer": 0.0,
+          "steps": 65,
+          "first_step_ms": 32.6,
+          "hyp": "Abre el archivo de configuración y cambia el puerto a ocho mil ochenta"
+        },
+        {
+          "id": "stt_02",
+          "wer": 0.0,
+          "steps": 69,
+          "first_step_ms": 38.6,
+          "hyp": "Cuánta memoria de video queda libre si cargo el modelo con el contexto completo"
+        },
+        {
+          "id": "stt_03",
+          "wer": 0.2632,
+          "steps": 132,
+          "first_step_ms": 34.3,
+          "hyp": "Levanta el servidor de lama punto CPP con gema, el perfil Fast y la cacheca V en F dieciséis"
+        },
+        {
+          "id": "stt_04",
+          "wer": 0.1154,
+          "steps": 100,
+          "first_step_ms": 36.0,
+          "hyp": "La reunión es el martes catorce de enero a la cuatro y media de la tarde y el presupuesto desde dos mil trescientos cincuenta dólares"
+        },
+        {
+          "id": "stt_05",
+          "wer": 0.3333,
+          "steps": 79,
+          "first_step_ms": 50.2,
+          "hyp": "Mañana viajan Rodrigo Valerio y Jiménez desde Guadalajara hasta Bogotá, pasando por Kitty Montevi"
+        },
+        {
+          "id": "stt_06",
+          "wer": 0.25,
+          "steps": 83,
+          "first_step_ms": 39.5,
+          "hyp": "Oye, y al final que pasó con lo de la gente, porque ayer me dijiste que Jack se estaba y hoy otra vez no responde"
+        },
+        {
+          "id": "stt_07",
+          "wer": 0.0455,
+          "steps": 129,
+          "first_step_ms": 47.6,
+          "hyp": "Primero, revisa el registro, después mide el uso de la tarjeta gráfica y si se llena, baja el contexto la mitad"
+        },
+        {
+          "id": "stt_08",
+          "wer": 0.0935,
+          "steps": 455,
+          "first_step_ms": 32.5,
+          "hyp": "Quiero montar un asistente de bosque funcione completamente en mi computadora, sin enviar nada a Internet. La idea sencilla yo hablo al sistema transcribe lo que digo el modelo del lenguaje piensa la respuesta y otro modelo la convierte en voz. El problema es que todo tiene que caber en una tarjeta de doce gigas y el modelo de lenguaje y ocupa casi toda la memoria. Por eso antes de decidir nada vamos a medir cuánto ocupa cada pieza, cuánto tarda en responder y si el acento en español suene natural, si algo no cabe, probaremos modelos más pequeños a movernos una parte del procesador."
+        }
+      ]
+    },
+    {
+      "right": 1,
+      "chunk_ms": 160,
+      "wer": 0.1083,
+      "step_ms_mean": 33.4,
+      "step_ms_p95": 44.0,
+      "step_ms_max": 61.8,
+      "load_bound_ratio": 0.209,
+      "vram_net_peak_mib": 2765,
+      "files": [
+        {
+          "id": "stt_01",
+          "wer": 0.0,
+          "steps": 33,
+          "first_step_ms": 34.1,
+          "hyp": "Abre el archivo de configuración y cambia el puerto a ocho mil ochenta."
+        },
+        {
+          "id": "stt_02",
+          "wer": 0.0,
+          "steps": 35,
+          "first_step_ms": 38.2,
+          "hyp": "Cuánta memoria de video queda libre si cargo el modelo con el contexto completo."
+        },
+        {
+          "id": "stt_03",
+          "wer": 0.2632,
+          "steps": 66,
+          "first_step_ms": 39.8,
+          "hyp": "Levanta el servidor de lama punto CPP con gema, el perfil Fast y la Cacheca V en F dieciséis"
+        },
+        {
+          "id": "stt_04",
+          "wer": 0.1538,
+          "steps": 50,
+          "first_step_ms": 33.1,
+          "hyp": "La reunión es el martes catorce de enero a la escuadra y media de la tarde y el presupuesto desde dos mil trescientos cincuenta dólares"
+        },
+        {
+          "id": "stt_05",
+          "wer": 0.3333,
+          "steps": 40,
+          "first_step_ms": 45.1,
+          "hyp": "Mañana via San Rodrigo, Valeria y Jimena desde Guadalajara hasta Bogotá, pasando por Kitty Montevideo."
+        },
+        {
+          "id": "stt_06",
+          "wer": 0.1667,
+          "steps": 42,
+          "first_step_ms": 39.7,
+          "hyp": "Oye, y al final que pasó con lo de la gente porque ayer me dijiste que ya casi estaba y hoy otra vez no responde."
+        },
+        {
+          "id": "stt_07",
+          "wer": 0.0455,
+          "steps": 65,
+          "first_step_ms": 41.4,
+          "hyp": "Primero, revisa el registro después mide el uso de la tarjeta gráfica y si se llena baja el contexto la mitad."
+        },
+        {
+          "id": "stt_08",
+          "wer": 0.0654,
+          "steps": 228,
+          "first_step_ms": 34.7,
+          "hyp": "Quiero montar un asistente de bosque funcione completamente en mi computadora. Sin enviar nada a Internet. La idea sencilla Yo hablo el sistema transcribe lo que digo el modelo del lenguaje piensa la respuesta y otro modelo la convierte en voz. El problema es que todo tiene que caber en una tarjeta de doce gigas y el modelo de lenguaje ya ocupa casi toda la memoria. Por eso antes de decidir nada vamos a medir cuánto ocupa cada pieza, cuánto tarda en responder y si el acento en español suena natural, si algo no cabe, probaremos modelos más pequeños a movernos una parte del procesador."
+        }
+      ]
+    },
+    {
+      "right": 3,
+      "chunk_ms": 320,
+      "wer": 0.0958,
+      "step_ms_mean": 33.4,
+      "step_ms_p95": 43.8,
+      "step_ms_max": 57.1,
+      "load_bound_ratio": 0.104,
+      "vram_net_peak_mib": 2765,
+      "files": [
+        {
+          "id": "stt_01",
+          "wer": 0.0,
+          "steps": 17,
+          "first_step_ms": 50.1,
+          "hyp": "Abre el archivo de configuración y cambia el puerto a ocho mil ochenta."
+        },
+        {
+          "id": "stt_02",
+          "wer": 0.0,
+          "steps": 18,
+          "first_step_ms": 44.2,
+          "hyp": "Cuánta memoria de video queda libre si cargo el modelo con el contexto completo."
+        },
+        {
+          "id": "stt_03",
+          "wer": 0.2632,
+          "steps": 33,
+          "first_step_ms": 33.3,
+          "hyp": "Levanta el servidor de lama punto CPP con gema, el perfil Fast y la cacheca V en F dieciséis"
+        },
+        {
+          "id": "stt_04",
+          "wer": 0.0769,
+          "steps": 25,
+          "first_step_ms": 51.2,
+          "hyp": "La reunión es el martes catorce de enero a las cuatro y media de la tarde y el presupuesto desde dos mil trescientos cincuenta dólares"
+        },
+        {
+          "id": "stt_05",
+          "wer": 0.2,
+          "steps": 20,
+          "first_step_ms": 37.2,
+          "hyp": "Mañana viajan Rodrigo, Valeria y Jimena desde Guadalajara hasta Bogotá, pasando por Kitty Montevideo."
+        },
+        {
+          "id": "stt_06",
+          "wer": 0.25,
+          "steps": 21,
+          "first_step_ms": 32.9,
+          "hyp": "Oye y al final que pasó con lo de la gente porque ayer me dijiste que Jack se estaba y hoy otra vez no responde."
+        },
+        {
+          "id": "stt_07",
+          "wer": 0.0455,
+          "steps": 33,
+          "first_step_ms": 34.7,
+          "hyp": "Primero revisa el registro después mide el uso de la tarjeta gráfica y si se llena, baja el contexto la mitad."
+        },
+        {
+          "id": "stt_08",
+          "wer": 0.0561,
+          "steps": 114,
+          "first_step_ms": 34.0,
+          "hyp": "Quiero montar un asistente de bosque funcione completamente en mi computadora sin enviar nada a Internet. La idea es sencilla Yo hablo el sistema transcribe lo que digo el modelo del lenguaje piensa la respuesta y otro modelo la convierte en voz. El problema es que todo tiene que caber en una tarjeta de doce gigas y el modelo de lenguaje ya ocupa casi toda la memoria, por eso antes de decidir nada, vamos a medir cuánto ocupa cada pieza, cuánto tarda en responder y si el acento en español suene natural, si algo no cabe, probaremos modelos más pequeños o movernos una parte del procesador."
+        }
+      ]
+    },
+    {
+      "right": 6,
+      "chunk_ms": 560,
+      "wer": 0.0917,
+      "step_ms_mean": 33.5,
+      "step_ms_p95": 41.2,
+      "step_ms_max": 47.9,
+      "load_bound_ratio": 0.06,
+      "vram_net_peak_mib": 2765,
+      "files": [
+        {
+          "id": "stt_01",
+          "wer": 0.0,
+          "steps": 10,
+          "first_step_ms": 34.1,
+          "hyp": "Abre el archivo de configuración y cambia el puerto a ocho mil ochenta."
+        },
+        {
+          "id": "stt_02",
+          "wer": 0.0,
+          "steps": 10,
+          "first_step_ms": 35.3,
+          "hyp": "Cuánta¿memoria de video queda libre si cargo el modelo con el contexto completo?"
+        },
+        {
+          "id": "stt_03",
+          "wer": 0.2632,
+          "steps": 19,
+          "first_step_ms": 35.4,
+          "hyp": "Levanta el servidor de lama punto CPP con Gema, el perfil Fast y la cacheca V en F dieciséis."
+        },
+        {
+          "id": "stt_04",
+          "wer": 0.0769,
+          "steps": 15,
+          "first_step_ms": 34.1,
+          "hyp": "La reunión es el martes catorce de enero a las cuatro y media de la tarde y el presupuesto desde dos mil trescientos cincuenta dólares."
+        },
+        {
+          "id": "stt_05",
+          "wer": 0.3333,
+          "steps": 12,
+          "first_step_ms": 34.3,
+          "hyp": "Mañana viaja en Rodrigo Valeria y Jiménez desde Guadalajara hasta Bogotá, pasando por Kitty Montevideo."
+        },
+        {
+          "id": "stt_06",
+          "wer": 0.1667,
+          "steps": 12,
+          "first_step_ms": 34.9,
+          "hyp": "Oye, y al final que pasó con lo de la gente porque ayer me dijiste que ya casi estaba y hoy otra vez no responde."
+        },
+        {
+          "id": "stt_07",
+          "wer": 0.0,
+          "steps": 19,
+          "first_step_ms": 35.5,
+          "hyp": "Primero revisa el registro después mide el uso de la tarjeta gráfica y si se llena, baja el contexto a la mitad."
+        },
+        {
+          "id": "stt_08",
+          "wer": 0.0561,
+          "steps": 65,
+          "first_step_ms": 47.5,
+          "hyp": "Quiero montar un asistente de bosque funcione completamente en mi computadora sin enviar nada a Internet. La idea es sencilla Yo hablo el sistema transcribe lo que digo el modelo de lenguaje piensa la respuesta y otro modelo la convierte en voz. El problema es que todo tiene que caber en una tarjeta de doce gigas y el modelo de lenguaje ya ocupa casi toda la memoria. Por eso antes de decidir nada vamos a medir cuánto ocupa cada pieza, cuánto tarda en responder y si el acento en español suene natural, si algo no cabe, probaremos modelos más pequeños a movernos una parte del procesador"
+        }
+      ]
+    },
+    {
+      "right": 13,
+      "chunk_ms": 1120,
+      "wer": 0.075,
+      "step_ms_mean": 40.9,
+      "step_ms_p95": 50.7,
+      "step_ms_max": 59.7,
+      "load_bound_ratio": 0.036,
+      "vram_net_peak_mib": 2765,
+      "files": [
+        {
+          "id": "stt_01",
+          "wer": 0.0,
+          "steps": 5,
+          "first_step_ms": 34.6,
+          "hyp": "Abre el archivo de configuración y cambia el puerto a ocho mil ochenta."
+        },
+        {
+          "id": "stt_02",
+          "wer": 0.0,
+          "steps": 5,
+          "first_step_ms": 36.1,
+          "hyp": "Cuánta memoria de video queda libre si cargo el modelo con el contexto completo."
+        },
+        {
+          "id": "stt_03",
+          "wer": 0.2632,
+          "steps": 10,
+          "first_step_ms": 34.6,
+          "hyp": "Levanta el servidor de lama punto CPP con gema, el perfil Fast y la cacheca V en F dieciséis."
+        },
+        {
+          "id": "stt_04",
+          "wer": 0.0,
+          "steps": 8,
+          "first_step_ms": 39.7,
+          "hyp": "La reunión es el martes catorce de enero a las cuatro y media de la tarde y el presupuesto es de dos mil trescientos cincuenta dólares."
+        },
+        {
+          "id": "stt_05",
+          "wer": 0.3333,
+          "steps": 6,
+          "first_step_ms": 36.0,
+          "hyp": "Mañana viaja en Rodrigo Valeria y Jimena desde Guadalajara hasta Bogotá, pasando por Kiti Montevideo."
+        },
+        {
+          "id": "stt_06",
+          "wer": 0.125,
+          "steps": 6,
+          "first_step_ms": 34.3,
+          "hyp": "Oye, y al final qué pasó con lo de la gente porque ayer me dijiste que ya casi estaba y hoy otra vez no responde."
+        },
+        {
+          "id": "stt_07",
+          "wer": 0.0,
+          "steps": 10,
+          "first_step_ms": 36.6,
+          "hyp": "Primero revisa el registro, después mide el uso de la tarjeta gráfica y si se llena, baja el contexto a la mitad."
+        },
+        {
+          "id": "stt_08",
+          "wer": 0.0467,
+          "steps": 33,
+          "first_step_ms": 38.8,
+          "hyp": "Quiero montar un asistente de bosque funcione completamente en mi computadora sin enviar nada a Internet. La idea es sencilla yo hablo el sistema transcribe lo que digo el modelo de lenguaje piensa la respuesta y otro modelo la convierte en voz. El problema es que todo tiene que caber en una tarjeta de doce gigas y el modelo de lenguaje ya ocupa casi toda la memoria. Por eso antes de decidir nada vamos a medir cuánto ocupa cada pieza, cuánto tarda en responder y si el acento en español suene natural, si algo no cabe, probaremos modelos más pequeños o movernos una parte del procesador."
+        }
+      ]
+    }
+  ]
+}
