@@ -1,0 +1,94 @@
+{
+  "date": "2026-11-29T09:34:29",
+  "engine": "faster-whisper",
+  "model": "large-v3-turbo",
+  "options": {
+    "compute_type": "int8_float16",
+    "beam_size": 5
+  },
+  "vram_base_mib": 175,
+  "vram_loaded_mib": 1292,
+  "vram_peak_mib": 1502,
+  "vram_net_peak_mib": 1327,
+  "load_s": 3.18,
+  "audio_total_s": 88.55,
+  "transcribe_total_s": 3.338,
+  "rtf_total": 0.0377,
+  "max_secs_short": 0.384,
+  "wer": 0.0583,
+  "wer_no_accents": 0.05,
+  "files": [
+    {
+      "id": "stt_01",
+      "audio_s": 5.14,
+      "secs": 0.305,
+      "rtf": 0.0593,
+      "wer": 0.0,
+      "wer_no_accents": 0.0,
+      "hyp": "Abre el archivo de configuración y cambia el puerto a 8080."
+    },
+    {
+      "id": "stt_02",
+      "audio_s": 5.48,
+      "secs": 0.313,
+      "rtf": 0.057,
+      "wer": 0.0,
+      "wer_no_accents": 0.0,
+      "hyp": "¿Cuánta memoria de video queda libre si cargo el modelo con el contexto completo?"
+    },
+    {
+      "id": "stt_03",
+      "audio_s": 10.5,
+      "secs": 0.328,
+      "rtf": 0.0313,
+      "wer": 0.2632,
+      "wer_no_accents": 0.2632,
+      "hyp": "Levante el servidor de lama.cpp con Gema, el perfil Fast y la caché KV en F16."
+    },
+    {
+      "id": "stt_04",
+      "audio_s": 7.94,
+      "secs": 0.341,
+      "rtf": 0.043,
+      "wer": 0.0,
+      "wer_no_accents": 0.0,
+      "hyp": "La reunión es el martes 14 de enero a las 4 y media de la tarde y el presupuesto es de $2,350 dólares."
+    },
+    {
+      "id": "stt_05",
+      "audio_s": 6.29,
+      "secs": 0.352,
+      "rtf": 0.0559,
+      "wer": 0.0667,
+      "wer_no_accents": 0.0667,
+      "hyp": "Mañana viajan Rodrigo, Valeria y Jimena desde Guadalajara hasta Bogotá, pasando por Quito y Montevideo."
+    },
+    {
+      "id": "stt_06",
+      "audio_s": 6.59,
+      "secs": 0.36,
+      "rtf": 0.0546,
+      "wer": 0.125,
+      "wer_no_accents": 0.125,
+      "hyp": "Oye, ¿y al final qué pasó con lo de la gente? Porque ayer me dijiste que ya casi estaba y hoy otra vez no responde."
+    },
+    {
+      "id": "stt_07",
+      "audio_s": 10.28,
+      "secs": 0.384,
+      "rtf": 0.0373,
+      "wer": 0.0,
+      "wer_no_accents": 0.0,
+      "hyp": "Primero, revisa el registro. Después, mide el uso de la tarjeta gráfica. Y si se llena, baja el contexto a la mitad."
+    },
+    {
+      "id": "stt_08",
+      "audio_s": 36.33,
+      "secs": 0.955,
+      "rtf": 0.0263,
+      "wer": 0.0467,
+      "wer_no_accents": 0.028,
+      "hyp": "Quiero montar un asistente de voz que funcione completamente en mi computadora, sin enviar nada a internet. La idea es sencilla, yo hablo, el sistema transcribe lo que digo, el modelo de lenguaje piensa la respuesta y otro modelo la convierte en voz. El problema es que todo tiene que caber en una tarjeta de 12 GB y el modelo de lenguaje ya ocupa casi toda la memoria. Por eso antes de decidir nada, vamos a medir cuanto ocupa cada pieza, cuanto tarda en responder y si el acento en español suena natural. Si algo no cabe, probaremos modelos más pequeños o movernos una parte del procesador."
+    }
+  ]
+}

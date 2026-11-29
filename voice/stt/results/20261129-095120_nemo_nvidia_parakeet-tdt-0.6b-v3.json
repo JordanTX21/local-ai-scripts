@@ -1,0 +1,91 @@
+{
+  "date": "2026-11-29T09:51:20",
+  "engine": "nemo",
+  "model": "nvidia/parakeet-tdt-0.6b-v3",
+  "options": {},
+  "vram_base_mib": 175,
+  "vram_loaded_mib": 2740,
+  "vram_peak_mib": 3192,
+  "vram_net_peak_mib": 3017,
+  "load_s": 17.25,
+  "audio_total_s": 88.55,
+  "transcribe_total_s": 0.813,
+  "rtf_total": 0.0092,
+  "max_secs_short": 0.094,
+  "wer": 0.3792,
+  "wer_no_accents": 0.375,
+  "files": [
+    {
+      "id": "stt_01",
+      "audio_s": 5.14,
+      "secs": 0.072,
+      "rtf": 0.0139,
+      "wer": 0.0,
+      "wer_no_accents": 0.0,
+      "hyp": "Abre el archivo de configuración y cambia el puerto a 8080."
+    },
+    {
+      "id": "stt_02",
+      "audio_s": 5.48,
+      "secs": 0.076,
+      "rtf": 0.0138,
+      "wer": 0.0714,
+      "wer_no_accents": 0.0,
+      "hyp": "Cuanta memoria de video queda libre si cargo el modelo con el contexto completo."
+    },
+    {
+      "id": "stt_03",
+      "audio_s": 10.5,
+      "secs": 0.094,
+      "rtf": 0.0089,
+      "wer": 0.2632,
+      "wer_no_accents": 0.2632,
+      "hyp": "Levante el servidor de lama.cpp con gema, el perfil fast y la caché Kv en f dieciséis."
+    },
+    {
+      "id": "stt_04",
+      "audio_s": 7.94,
+      "secs": 0.08,
+      "rtf": 0.0101,
+      "wer": 0.0385,
+      "wer_no_accents": 0.0385,
+      "hyp": "La reunión es el martes 14 de enero a las 4 y media de la tarde y el presupuesto es de $2350."
+    },
+    {
+      "id": "stt_05",
+      "audio_s": 6.29,
+      "secs": 0.076,
+      "rtf": 0.0121,
+      "wer": 0.2,
+      "wer_no_accents": 0.2,
+      "hyp": "Mañana viajan Rodrigo Valer y Jimena desde Guadalajara hasta Bogotá, pasando por Quiza y Montevideo."
+    },
+    {
+      "id": "stt_06",
+      "audio_s": 6.59,
+      "secs": 0.079,
+      "rtf": 0.012,
+      "wer": 0.1667,
+      "wer_no_accents": 0.1667,
+      "hyp": "Oye,¿al final qué pasó con lo de la gente? Porque ayer me dijiste que ya casi estaba y hoy, otra vez, no responde."
+    },
+    {
+      "id": "stt_07",
+      "audio_s": 10.28,
+      "secs": 0.092,
+      "rtf": 0.0089,
+      "wer": 0.0909,
+      "wer_no_accents": 0.0909,
+      "hyp": "Primero, revise el registro. Después, mide el uso de la tarjeta gráfica y, si se llena, baja el contexto en la mitad."
+    },
+    {
+      "id": "stt_08",
+      "audio_s": 36.33,
+      "secs": 0.244,
+      "rtf": 0.0067,
+      "wer": 0.7009,
+      "wer_no_accents": 0.7009,
+      "hyp": "Quiero montar un assistente de voz que funciona completamente in my computador, sin enviar nada a internet. The idea is sencilla, you have the system transcribe what I think, the modelo de lenguaje piensa la respuesta and your model la convierte en voz. The problem is that it will be in a target of 12 GB and the model of lenguaje ya ocupa casi la memoria."
+    }
+  ]
+}

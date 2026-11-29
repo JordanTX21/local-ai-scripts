@@ -1,0 +1,11 @@
+{
+  "_comment": "Transcripciones exactas de los audios de prueba (voice/samples/stt/<id>.wav). Textos de voice/samples/TEXTOS-PARA-GRABAR.md.",
+  "stt_01": "Abre el archivo de configuración y cambia el puerto a ocho mil ochenta.",
+  "stt_02": "¿Cuánta memoria de video queda libre si cargo el modelo con el contexto completo?",
+  "stt_03": "Levanta el servidor de llama punto cpp con Gemma, el perfil fast y la caché KV en efe dieciséis.",
+  "stt_04": "La reunión es el martes catorce de enero a las cuatro y media de la tarde, y el presupuesto es de dos mil trescientos cincuenta dólares.",
+  "stt_05": "Mañana viajan Rodrigo, Valeria y Ximena desde Guadalajara hasta Bogotá, pasando por Quito y Montevideo.",
+  "stt_06": "Oye, ¿y al final qué pasó con lo del agente? Porque ayer me dijiste que ya casi estaba y hoy otra vez no responde.",
+  "stt_07": "Primero, revisa el registro. Después, mide el uso de la tarjeta gráfica. Y si se llena, baja el contexto a la mitad.",
+  "stt_08": "Quiero montar un asistente de voz que funcione completamente en mi computadora, sin enviar nada a internet. La idea es sencilla: yo hablo, el sistema transcribe lo que digo, el modelo de lenguaje piensa la respuesta y otro modelo la convierte en voz. El problema es que todo tiene que caber en una tarjeta de doce gigas, y el modelo de lenguaje ya ocupa casi toda la memoria. Por eso antes de decidir nada vamos a medir cuánto ocupa cada pieza, cuánto tarda en responder y si el acento en español suena natural. Si algo no cabe, probaremos modelos más pequeños o moveremos una parte al procesador."
+}

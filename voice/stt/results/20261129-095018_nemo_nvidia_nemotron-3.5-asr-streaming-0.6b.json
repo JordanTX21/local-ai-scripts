@@ -1,0 +1,94 @@
+{
+  "date": "2026-11-29T09:50:18",
+  "engine": "nemo",
+  "model": "nvidia/nemotron-3.5-asr-streaming-0.6b",
+  "options": {
+    "target_lang": "es-US",
+    "dtype": "bf16"
+  },
+  "vram_base_mib": 175,
+  "vram_loaded_mib": 1540,
+  "vram_peak_mib": 1904,
+  "vram_net_peak_mib": 1729,
+  "load_s": 36.45,
+  "audio_total_s": 88.55,
+  "transcribe_total_s": 3.489,
+  "rtf_total": 0.0394,
+  "max_secs_short": 0.659,
+  "wer": 0.0875,
+  "wer_no_accents": 0.0833,
+  "files": [
+    {
+      "id": "stt_01",
+      "audio_s": 5.14,
+      "secs": 0.325,
+      "rtf": 0.0631,
+      "wer": 0.0,
+      "wer_no_accents": 0.0,
+      "hyp": "Abre el archivo de configuración y cambia el puerto a ocho mil ochenta."
+    },
+    {
+      "id": "stt_02",
+      "audio_s": 5.48,
+      "secs": 0.312,
+      "rtf": 0.057,
+      "wer": 0.0,
+      "wer_no_accents": 0.0,
+      "hyp": "Cuánta memoria de video queda libre si cargo el modelo con el contexto completo."
+    },
+    {
+      "id": "stt_03",
+      "audio_s": 10.5,
+      "secs": 0.659,
+      "rtf": 0.0628,
+      "wer": 0.2632,
+      "wer_no_accents": 0.2632,
+      "hyp": "Levanta el servidor de lama punto CPP con gema, el perfil Fast y la cacheca V en F dieciséis"
+    },
+    {
+      "id": "stt_04",
+      "audio_s": 7.94,
+      "secs": 0.328,
+      "rtf": 0.0414,
+      "wer": 0.0,
+      "wer_no_accents": 0.0,
+      "hyp": "La reunión es el martes catorce de enero a las cuatro y media de la tarde y el presupuesto es de dos mil trescientos cincuenta dólares"
+    },
+    {
+      "id": "stt_05",
+      "audio_s": 6.29,
+      "secs": 0.342,
+      "rtf": 0.0543,
+      "wer": 0.2,
+      "wer_no_accents": 0.2,
+      "hyp": "Mañana viajan Rodrigo, Valeria y Jimena desde Guadalajara hasta Bogotá, pasando por Kitty Montevideo."
+    },
+    {
+      "id": "stt_06",
+      "audio_s": 6.59,
+      "secs": 0.658,
+      "rtf": 0.0998,
+      "wer": 0.2917,
+      "wer_no_accents": 0.25,
+      "hyp": "Y al final que pasó con lo de la gente, porque ayer me dijiste que Jack se estaba y hoy otra vez no responde."
+    },
+    {
+      "id": "stt_07",
+      "audio_s": 10.28,
+      "secs": 0.338,
+      "rtf": 0.0329,
+      "wer": 0.0,
+      "wer_no_accents": 0.0,
+      "hyp": "Primero, revisa el registro, después mide el uso de la tarjeta gráfica y si se llena, baja el contexto a la mitad."
+    },
+    {
+      "id": "stt_08",
+      "audio_s": 36.33,
+      "secs": 0.527,
+      "rtf": 0.0145,
+      "wer": 0.0561,
+      "wer_no_accents": 0.0561,
+      "hyp": "Quiero montar un asistente de bosque funcione completamente en mi computadora sin enviar nada a Internet. La idea es sencilla, yo hablo el sistema transcribe lo que digo, el modelo del lenguaje piensa la respuesta y otro modelo la convierte en voz. El problema es que todo tiene que caber en una tarjeta de doce gigas y el modelo de lenguaje ya ocupa casi toda la memoria, por eso antes de decidir nada vamos a medir cuánto ocupa cada pieza, cuánto tarda en responder y si el acento en español suena natural, si algo no cabe, probaremos modelos más pequeños a movernos una parte del procesador."
+    }
+  ]
+}
