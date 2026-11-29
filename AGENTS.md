@@ -41,8 +41,6 @@ Every model has two profiles, which must be kept in sync in three places:
 | Model | Agent profile | Fast profile |
 |---|---|---|
 | Qwen3.6-35B-A3B MXFP4 | 262k q8_0, `n-cpu-moe 32`, MTP | 32k f16, `n-cpu-moe 26`, MTP |
-| Qwen3.5-9B UD-Q6_K_XL | 131k q8_0, MTP, DRY | 32k f16, MTP, DRY |
-| Qwen3.5-4B UD-Q8_K_XL | 262k q4_0, MTP, DRY | 65k f16, MTP, DRY |
 | Gemma-4-12B QAT UD-Q4_K_XL | 262k q8_0, draft MTP | 131k f16, draft MTP |
 | Bonsai-2.5-27B PTQ1_0-mtp | 262k q4_0, no MTP | 65k q8_0, MTP |
 | Inkling-2-Mini UD-IQ4_XS (Mainline_Support) | 131k q8_0, loop-layer experts on GPU (`-ot`), no DSpark | 65k q8_0, same |
@@ -54,14 +52,11 @@ Every model has two profiles, which must be kept in sync in three places:
    (`\GPU Adapter Memory(*)\Shared Usage`). Baseline is ~200-650 MiB; anything well above that is a spill.
    The KV cache is allocated in full at load time, so a profile that fits at startup also fits with a full context.
 2. **Flash Attention CUDA kernels only exist for matching K/V types** (`q4_0/q4_0`, `q8_0/q8_0`, `f16/f16`, `bf16/bf16`).
-3. **DRY anti-loop sampler** (Qwen3.5-4B/9B only):
-   `--dry-multiplier 0.8 --dry-base 1.75 --dry-allowed-length 8 --dry-penalty-last-n 4096 --dry-sequence-breaker none`.
-   Bonsai uses `--reasoning-effort medium` and NO DRY. With the template default `xhigh`, it looped on a coding
-   task (32k reasoning tokens, no answer). With DRY, its code had syntax errors, because DRY penalizes the
+3. **Reasoning limits.** Bonsai uses `--reasoning-effort medium` and NO DRY. With the template default `xhigh`, it looped
+   on a coding task (32k reasoning tokens, no answer). With DRY, its code had syntax errors, because DRY penalizes the
    legitimate repetition in code. With `medium` and no DRY, it passed 44/44 hidden tests. Bonsai only supports `xhigh` or `medium`.
    Qwen3.6-35B uses `--reasoning-budget 16384` plus a closing message. Without a limit it overthinks
    (32k tokens with no code); with 8k it delivers broken code; with 16k it passed 41/44 hidden tests.
-   A budget did not help Qwen3.5-9B on code.
 4. **Bonsai `PTQ1_0` needs the PrismML fork.** Stock llama.cpp only loads `Q2_0`.
 5. Sampling: Qwen `temp 0.6 top-p 0.95 top-k 20 min-p 0`; Gemma `temp 1.0 top-k 64`; Bonsai `temp 1.0 top-p 0.95 top-k 20 min-p 0`;
    Inkling `temp 1.0 top-p 1.0 top-k 0 min-p 0`.
@@ -78,6 +73,12 @@ Every model has two profiles, which must be kept in sync in three places:
    context: 262k q4_0 spills unless `-ub 256` (prompt drops to ~318 tok/s). DSpark (`draft-dspark`) loads but is slower.
    It needs the `Mainline_Support/` GGUFs (renamed from `.gguf_file`) and an official build >= b12611.
 
+## Retired models
+
+Qwen3.5-4B and Qwen3.5-9B were removed on 2026-11-28 (Gemma-4-12B beats them on every lab test). They needed the
+DRY sampler to avoid reasoning loops, and DRY broke code and JSON. See "Modelos retirados" in README.md before adding
+DRY to any model.
+
 ## Test lab
 
 `lab/` automates every benchmark used to tune this repo: bench (speed, VRAM, spill), reasoning, code (44 hidden
@@ -89,5 +90,5 @@ To add a model, add an entry to `lab/models.json`. See `lab/README.md`.
 
 ```cmd
 windows\llama-server.bat [--PORT=8080] [--HOST=127.0.0.1]
-windows\Qwen\Qwen3.5-9B.bat [--FAST] [--PORT=8080] [--HOST=0.0.0.0]
+windows\Gemma\Gemma-4-12B.bat [--FAST] [--PORT=8080] [--HOST=0.0.0.0]
 ```

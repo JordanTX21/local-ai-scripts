@@ -17,8 +17,6 @@ llama.cpp/
 │   └── llama-prism-b12232-f702476/      # fork PrismML (release oficial), para Bonsai PTQ1_0
 ├── models/
 │   ├── Qwen/Qwen3.6-35B-A3B/            # Qwen3.6-35B-A3B-MXFP4_MOE.gguf + mmproj-BF16.gguf
-│   ├── Qwen/Qwen3.5-9B/                 # Qwen3.5-9B-UD-Q6_K_XL.gguf + mmproj-BF16.gguf
-│   ├── Qwen/Qwen3.5-4B/                 # Qwen3.5-4B-UD-Q8_K_XL.gguf + mmproj-BF16.gguf
 │   ├── Gemma/Gemma4-12B/                # gemma-4-12B-it-qat-UD-Q4_K_XL.gguf + mmproj-BF16.gguf + MTP/mtp-gemma-4-12B-it-Q4_0.gguf
 │   ├── Prism/Ternary-Bonsai-2.5-27B/    # Ternary-Bonsai-2.5-27B-PTQ1_0-mtp.gguf + mmproj-Q8_0.gguf
 │   └── Inkling/Inkling-2-Mini/          # Inkling-2-Mini-UD-IQ4_XS.gguf + mmproj-F16.gguf
@@ -30,7 +28,7 @@ llama.cpp/
     │   ├── lib/common.bat               # argumentos y .env compartidos
     │   ├── llama-server.bat             # router con presets.ini
     │   ├── llama-server-prism.bat       # router con presets-prism.ini
-    │   ├── Qwen/Qwen3.6-35B.bat  Qwen3.5-9B.bat  Qwen3.5-4B.bat
+    │   ├── Qwen/Qwen3.6-35B.bat
     │   ├── Gemma/Gemma-4-12B.bat
     │   ├── Inkling/Inkling-2-Mini.bat
     │   └── Prism/Bonsai-2.5-27B.bat
@@ -65,18 +63,18 @@ windows\llama-server.bat              :: Qwen + Gemma + Inkling (presets.ini)
 windows\llama-server-prism.bat        :: Bonsai (presets-prism.ini)
 ```
 
-El cliente elige el perfil con el campo `model` (`Qwen3.5-9B`, `Qwen3.5-9B-fast`, ...). Solo se carga un modelo a la vez (`--models-max 1`).
+El cliente elige el perfil con el campo `model` (`Gemma-4-12B`, `Gemma-4-12B-fast`, ...). Solo se carga un modelo a la vez (`--models-max 1`).
 
 ### Un solo modelo
 
 ```cmd
-windows\Qwen\Qwen3.5-9B.bat                 :: perfil agente
-windows\Qwen\Qwen3.5-9B.bat --FAST          :: perfil chat
+windows\Gemma\Gemma-4-12B.bat               :: perfil agente
+windows\Gemma\Gemma-4-12B.bat --FAST        :: perfil chat
 windows\Prism\Bonsai-2.5-27B.bat --PORT=1234 --HOST=0.0.0.0
 ```
 
 ```bash
-./linux/Qwen/Qwen3.5-9B.sh --FAST
+./linux/Gemma/Gemma-4-12B.sh --FAST
 ```
 
 ## Perfiles
@@ -96,10 +94,6 @@ Cada modelo tiene dos perfiles. En el router se llaman `[Modelo]` y `[Modelo-fas
 |---|---|---|---|---|---|
 | `Qwen3.6-35B-A3B` | 262 144 | q8_0 | MTP, `n-cpu-moe 32`, budget 16k | ~55 | 11.3 GB |
 | `Qwen3.6-35B-A3B-fast` | 32 768 | f16 | MTP, `n-cpu-moe 26`, budget 16k | ~60-64 | 11.5 GB |
-| `Qwen3.5-9B` | 131 072 | q8_0 | MTP + DRY | ~67 | 11.6 GB |
-| `Qwen3.5-9B-fast` | 32 768 | f16 | MTP + DRY | ~64-70 | 10.3 GB |
-| `Qwen3.5-4B` | 262 144 | q4_0 | MTP + DRY | ~76 | 11.2 GB |
-| `Qwen3.5-4B-fast` | 65 536 | f16 | MTP + DRY | ~72 | 9.4 GB |
 | `Gemma-4-12B` | 262 144 | q8_0 | draft MTP | ~88 | 10.9 GB |
 | `Gemma-4-12B-fast` | 131 072 | f16 | draft MTP | ~99-104 | 10.0 GB |
 | `Bonsai-2.5-27B` | 262 144 | q4_0 | `effort medium` | ~43-47 | 10.7 GB |
@@ -112,22 +106,6 @@ Velocidad de generación con un prompt corto y ~1 500 tokens de respuesta. Varí
 > **Regla:** todo debe caber en la VRAM *dedicada*. Si no cabe, el driver de NVIDIA usa memoria compartida (RAM) sin avisar y la velocidad cae casi a la mitad (Bonsai con MTP a 262k: 70 → 38 tok/s). Para comprobarlo: Administrador de tareas → Rendimiento → GPU 1 → *Memoria de GPU compartida*.
 
 ## Decisiones de configuración
-
-### Anti-bucles (DRY) en Qwen3.5-4B y 9B
-
-Los Qwen3.5 pequeños con razonamiento activado pueden entrar en bucles infinitos que repiten el mismo texto (con MTP se nota porque la velocidad sube de golpe). Se evitan en tiempo de ejecución con el sampler **DRY**, sin tocar la temperatura ni el resto del sampling. Es una alternativa sin fine-tuning a la investigación de Liquid AI. Fuente: [video](https://www.youtube.com/watch?v=OSv6Lny0rV4) (min. 15:28).
-
-```
---dry-multiplier 0.8 --dry-base 1.75 --dry-allowed-length 8
---dry-penalty-last-n 4096 --dry-sequence-breaker none
-```
-
-Solo penaliza secuencias repetidas de más de 8 tokens dentro de los últimos 4096, así que no afecta a repeticiones cortas legítimas como `==` o saltos de línea dobles.
-
-**Contrapartida medida en código:** el código repite secuencias largas de forma legítima (líneas `append(...)` casi iguales, nombres de variables), y DRY puede empujar al modelo a "variar" donde no debe. Resultado: errores de sintaxis. Por eso DRY se mantiene en los Qwen pequeños, pensados para chat y razonamiento, y **no se usa en Bonsai**, que es el modelo para código. Ver [Pruebas de código](#pruebas-de-código).
-
-**Variante probada y descartada: separadores por defecto** (`
-`, `:`, `"`, `*` en lugar de `none`). Evita que DRY estropee el JSON, pero deja pasar los bucles de varias líneas: con el salto de línea como separador, DRY solo ve repeticiones dentro de una línea, y en los bucles lo que se repite es el bloque de líneas cortas. En la tarea de código el 4B volvió a entrar en bucle (la misma frase 455 veces). Por eso se mantiene `none`. Si necesitas JSON exacto o código, usa Gemma, Bonsai o el 35B en lugar del 4B o el 9B.
 
 ### Bonsai 2.5 27B (fork PrismML)
 
@@ -165,6 +143,20 @@ MoE de 26B (3.4B activos) con visión y hasta 1M de contexto. Es un *looped tran
 - **Qwen3.6-35B: `--reasoning-budget 16384`** con un mensaje de cierre ("Ya razone suficiente. Ahora escribo la respuesta final."). Sin límite sobrepiensa: en la tarea de código agotó 32k tokens sin escribir nada. Con 8k entregó código roto; con 16k, 41/44. Puede recortar razonamientos útiles en problemas muy difíciles.
 - **Suspensión:** Windows suspende el PC a los 15 min sin actividad aunque `llama-server` esté generando, y una sesión larga se queda a medias. `windows/lib/common.bat` lanza `keepawake.ps1`, que bloquea la suspensión (la pantalla sí se apaga) mientras haya algún `llama-server` abierto, y se cierra solo después. El plan de energía no se toca. En Linux se usa `systemd-inhibit` si está disponible.
 
+## Modelos retirados
+
+**Qwen3.5-4B (UD-Q8_K_XL) y Qwen3.5-9B (UD-Q6_K_XL)**, retirados el 2026-11-28. Gemma-4-12B los supera en todo y es más rápido. Con razonamiento activado entraban en bucles infinitos (la misma frase cientos de veces), y la única forma de evitarlo era el sampler **DRY** ([video](https://www.youtube.com/watch?v=OSv6Lny0rV4), min. 15:28):
+
+```
+--dry-multiplier 0.8 --dry-base 1.75 --dry-allowed-length 8
+--dry-penalty-last-n 4096 --dry-sequence-breaker none
+```
+
+Lo aprendido, por si vuelves a probar un modelo pequeño:
+
+- **DRY evita los bucles, pero estropea cualquier repetición legítima.** En código provocó errores de sintaxis (`self._ stock`, `- > None`), y al repetir un JSON metió un `-` delante de cada valor. Con los separadores por defecto (`\n`, `:`, `"`, `*`) en lugar de `none` vuelven los bucles de varias líneas (la misma frase 455 veces), así que no sirve como término medio.
+- **Resultados con DRY:** razonamiento 3/3, pero con 4 veces más tokens que Gemma (~15 000). Código: el 4B no compila, el 9B reescribe hasta agotar 32k tokens, y un presupuesto de razonamiento tampoco lo arregló (9/44). Visión 7/7, salvo el 4B en `fast` (1/7 por DRY). Agente con Pi: llamadas a herramientas mal formadas y archivos basura; el 9B dejó el código peor que al principio.
+
 ## Pruebas de código
 
 Misma tarea en todos los modelos, con el perfil agente: un evaluador de expresiones aritméticas sin `eval` (parser de descenso recursivo, `^` asociativo por la derecha, `-2^2 = -4`, unarios repetidos y errores), con un límite de 32 000 tokens. El código generado se ejecutó contra 44 pruebas ocultas que el modelo no ve.
@@ -174,19 +166,13 @@ Misma tarea en todos los modelos, con el perfil agente: un evaluador de expresio
 | Bonsai 2.5 27B | `xhigh`, sin DRY | ❌ Bucle de razonamiento, 32k tokens sin respuesta |
 | Bonsai 2.5 27B | `medium` + DRY | ⚠️ Termina (125 s), pero el código no compila |
 | **Bonsai 2.5 27B** | **`medium`, sin DRY (config actual)** | ✅ **44/44 pruebas ocultas** (267 s, 11 279 tokens) |
-| Qwen3.5-4B | DRY (config actual) | ⚠️ Termina (269 s), pero el código no compila |
-| Qwen3.5-4B | sin DRY | ❌ Bucle: la misma frase repetida 314 veces |
-| Qwen3.5-9B | DRY (config actual) | ❌ Sin bucle literal, pero reescribe el código hasta agotar los 32k |
-| Qwen3.5-9B | sin DRY | ❌ Bucle: la misma frase repetida 81 veces |
-| Qwen3.5-9B | DRY + presupuesto 8k | ❌ Sigue razonando en comentarios del código hasta agotar los 32k |
-| Qwen3.5-9B | DRY + presupuesto 16k | ❌ 9/44: mezcla tokens y strings (288 s) |
 | Qwen3.6-35B-A3B | sin límite | ❌ Sobrepensamiento: 32k tokens sin código (597 s) |
 | Qwen3.6-35B-A3B | presupuesto 8k | ❌ 6/44: recursión infinita `parse_power` ↔ `parse_factor` (182 s) |
 | **Qwen3.6-35B-A3B** | **presupuesto 16k (config actual)** | ✅ **41/44** (214 s). Falla `2^-1`: no admite el menos unario dentro del exponente |
 | **Gemma-4-12B** | **por defecto (config actual)** | ✅ **41/44** en solo **101 s** (8 755 tokens, 87 tok/s). Los mismos 3 fallos de `2^-1` que el 35B |
 | **Inkling-2-Mini** | **por defecto (config actual)** | ✅ **44/44**, pero lento: **603 s** (18 848 tokens, 31 tok/s). En `fast`, también 44/44 (818 s, 25 226 tokens). No entró en bucle |
 
-**Conclusión:** para código funcionan Gemma-4-12B (el más rápido, sin ajustes), Bonsai (`medium`, 44/44), Inkling 2 Mini (44/44, pero piensa mucho y es el más lento) y Qwen3.6-35B (presupuesto 16k). El caso `2^-1` que fallan Gemma y el 35B era ambiguo en el enunciado. Los modelos grandes necesitan un freno al razonamiento: sin él sobrepiensan hasta agotar los tokens. DRY sí evita los bucles en los Qwen pequeños (sin él entran en bucle), pero no los convierte en buenos programadores para tareas con reglas sutiles, y un presupuesto de razonamiento tampoco. Es una sola ejecución por configuración y los modelos son probabilísticos, así que tómalo como indicativo.
+**Conclusión:** para código funcionan Gemma-4-12B (el más rápido, sin ajustes), Bonsai (`medium`, 44/44), Inkling 2 Mini (44/44, pero piensa mucho y es el más lento) y Qwen3.6-35B (presupuesto 16k). El caso `2^-1` que fallan Gemma y el 35B era ambiguo en el enunciado. Los modelos grandes necesitan un freno al razonamiento: sin él sobrepiensan hasta agotar los tokens. Es una sola ejecución por configuración y los modelos son probabilísticos, así que tómalo como indicativo.
 
 ## Pruebas de razonamiento
 
@@ -198,12 +184,10 @@ Misma pregunta en todos los modelos, con el perfil agente y razonamiento activad
 | Bonsai 2.5 27B | `effort medium` | ✅ ✅ ✅ | 3 611 | 80 s | 46 |
 | Inkling-2-Mini | por defecto | ✅ ✅ ✅ | **2 818** | 86 s | 33 |
 | Qwen3.6-35B-A3B | presupuesto 16k (no llegó a activarse) | ✅ ✅ ✅ | 8 204 | 141 s | 60 |
-| Qwen3.5-4B | DRY | ✅ ✅ ✅ | 15 491 | 202 s | 77 |
-| Qwen3.5-9B | DRY | ✅ ✅ ✅ | 14 941 | 221 s | 68 |
 
 Ninguno entró en bucle (ninguna frase de 12 palabras se repite más de 2 veces) y todos terminaron solos (`stop`).
 
-**Conclusión:** en razonamiento todos aciertan, y la diferencia está en la eficiencia. Inkling es el que menos tokens usa (2 818), pero genera a 33 tok/s. Gemma y Bonsai razonan de forma directa (~3 600-3 800 tokens). Inkling responde en LaTeX (`\frac18`, `11{:}00`), y el lab lo acepta. Los Qwen3.5 pequeños piensan 4 veces más, titubean y se corrigen sobre la marcha (el 4B se equivocó al plantear la ecuación de los trenes y el 9B se trabó con una resta), aunque al final llegan. Con razonamiento activado, Gemma es la opción más rápida para preguntas de este tipo.
+**Conclusión:** en razonamiento todos aciertan, y la diferencia está en la eficiencia. Inkling es el que menos tokens usa (2 818), pero genera a 33 tok/s. Gemma y Bonsai razonan de forma directa (~3 600-3 800 tokens). Inkling responde en LaTeX (`\frac18`, `11{:}00`), y el lab lo acepta. Con razonamiento activado, Gemma es la opción más rápida para preguntas de este tipo.
 
 ## Pruebas de visión
 
@@ -219,13 +203,9 @@ Imagen sintética (generada con Chrome headless) con contenido conocido: una fac
 | | agente | ✅ 7/7 | 33.6 s | 4.3 s |
 | Qwen3.6-35B-A3B | fast | ✅ 7/7 | 16.6 s | 5.6 s |
 | | agente | ✅ 7/7 | 39.5 s | 15.8 s |
-| Qwen3.5-9B | fast | ✅ 7/7 | 23.1 s | 1.8 s |
-| | agente | ✅ 7/7 | 36.5 s | 11.5 s |
-| Qwen3.5-4B | fast | ⚠️ 1/7 (efecto de DRY) | 64.0 s | 1.2 s |
-| | agente | ✅ 7/7 | 140.4 s | 8.3 s |
 
-- **Todos interpretan bien la imagen.** El 1/7 del 4B `fast` no es un error de visión: el modelo escribió el JSON correcto mientras razonaba, y al repetirlo como respuesta final DRY penalizó la copia, así que metió un `-` delante de cada valor (`-302.65`, `-4`, `-Abr`...).
-- **Visión en CPU (perfil agente) frente a GPU (`fast`):** con imágenes de ~1 200 tokens (Qwen y Bonsai), la CPU añade unos **10-12 s** antes de empezar a responder. Gemma codifica cada imagen en solo 433 tokens y casi no lo nota. Si vas a pasar muchas imágenes, usa `--FAST`.
+- **Todos interpretan bien la imagen.**
+- **Visión en CPU (perfil agente) frente a GPU (`fast`):** con imágenes de ~1 200 tokens (Qwen3.6 y Bonsai), la CPU añade unos **10-12 s** antes de empezar a responder. Gemma codifica cada imagen en solo 433 tokens y casi no lo nota. Si vas a pasar muchas imágenes, usa `--FAST`.
 
 ## Pruebas de agente (Pi)
 
@@ -237,11 +217,8 @@ Tarea de agente con herramientas usando [Pi](https://pi.dev) en modo no interact
 | **Gemma-4-12B** | ✅ | ✅ | ✅ | 0 | 49 s | 10 |
 | **Qwen3.6-35B-A3B** | ✅ | ✅ | ✅ | 0 | 55 s | 13 |
 | **Inkling-2-Mini** | ✅ | ✅ | ✅ | 0 | 49 s | **6** |
-| Qwen3.5-4B | ✅ | ✅ | ✅ | 4 | 423 s | 149 |
-| Qwen3.5-9B | ❌ rompió el código | ❌ | ✅ | 5 | 836 s | 316 |
 
 - **Bonsai, Gemma, el 35B e Inkling** siguen el ciclo eficiente (ejecutar los tests, leer, editar y verificar) y aplican exactamente los 3 arreglos mínimos. Inkling lo hace con menos llamadas que nadie (6; 5 en `fast`).
-- **Los Qwen3.5 pequeños no sirven como agentes.** Hacen llamadas a herramientas mal formadas (el contenido acaba dentro de `path`), reescriben archivos enteros, dejan copias (`store_new.py`, `store_backup.py`…) y, por DRY, meten espacios dentro del código (`self._ stock`, `- > None`). El 9B terminó con el código peor que al principio.
 
 Configuración de Pi para usar tu servidor (`~/.pi/agent/models.json`), con `contextWindow` igual al contexto del perfil y `maxTokens` alto para no cortar el razonamiento:
 
@@ -263,7 +240,7 @@ Configuración de Pi para usar tu servidor (`~/.pi/agent/models.json`), con `con
 }
 ```
 
-Pi no envía parámetros de muestreo propios, así que se respetan los del servidor (temperatura, `top_k`, DRY…).
+Pi no envía parámetros de muestreo propios, así que se respetan los del servidor (temperatura, `top_k`…).
 
 ## Lab de pruebas
 
@@ -279,8 +256,6 @@ Para añadir un modelo basta con crear sus scripts y añadir una entrada en `lab
 ## Descargas
 
 ```bash
-hf download unsloth/Qwen3.5-9B-MTP-GGUF Qwen3.5-9B-UD-Q6_K_XL.gguf mmproj-BF16.gguf --local-dir models/Qwen/Qwen3.5-9B
-hf download unsloth/Qwen3.5-4B-MTP-GGUF Qwen3.5-4B-UD-Q8_K_XL.gguf mmproj-BF16.gguf --local-dir models/Qwen/Qwen3.5-4B
 hf download unsloth/gemma-4-12B-it-qat-GGUF gemma-4-12B-it-qat-UD-Q4_K_XL.gguf mmproj-BF16.gguf MTP/mtp-gemma-4-12B-it-Q4_0.gguf --local-dir models/Gemma/Gemma4-12B
 hf download prism-ml/Ternary-Bonsai-2.5-27B-GGUF Ternary-Bonsai-2.5-27B-PTQ1_0-mtp.gguf Ternary-Bonsai-2.5-27B-mmproj-Q8_0.gguf --local-dir models/Prism/Ternary-Bonsai-2.5-27B
 hf download unsloth/Qwen3.6-35B-A3B-MTP-GGUF Qwen3.6-35B-A3B-MXFP4_MOE.gguf mmproj-BF16.gguf --local-dir models/Qwen/Qwen3.6-35B-A3B

@@ -12,7 +12,7 @@ python lab/run.py --list                              # modelos y pruebas dispon
 python lab/run.py                                     # todos los modelos, todas las pruebas, perfil agente
 python lab/run.py -m Gemma-4-12B                      # un modelo
 python lab/run.py -m Gemma-4-12B,Bonsai-2.5-27B -t code,agent
-python lab/run.py -m Qwen3.5-9B -t vision -p both     # perfil agente y fast
+python lab/run.py -m Gemma-4-12B -t vision -p both     # perfil agente y fast
 python lab/run.py --report                            # tabla con el último resultado de cada modelo y prueba
 ```
 
@@ -77,7 +77,5 @@ def run(lab):
 | Bonsai-2.5-27B | ~47 tok/s | ✅ 3/3 · 80 s | ✅ 44/44 · 267 s | ✅ 7/7 · 35 s | ✅ 4/4 · 47 s |
 | Qwen3.6-35B-A3B | ~55 tok/s | ✅ 3/3 · 141 s | ✅ 41/44 · 214 s | ✅ 7/7 · 40 s | ✅ 4/4 · 55 s |
 | Inkling-2-Mini | ~33 tok/s | ✅ 3/3 · 86 s | ✅ 44/44 · 603 s | ✅ 7/7 · 34 s | ✅ 4/4 · 49 s |
-| Qwen3.5-9B | ~67 tok/s | ✅ 3/3 · 221 s | ❌ | ✅ 7/7 · 37 s | ❌ rompió el código |
-| Qwen3.5-4B | ~76 tok/s | ✅ 3/3 · 202 s | ❌ no compila | ✅ 7/7 · 140 s | ⚠️ 3/4: arregla, pero deja 4 archivos basura |
 
 Una ejecución por modelo: los modelos son probabilísticos, así que repite una prueba si un resultado sorprende. Los detalles y el análisis de cada prueba están en el [README principal](../README.md).
