@@ -1,0 +1,80 @@
+{
+  "date": "2026-11-29T11:20:38",
+  "engine": "zonos3",
+  "model": "../voice/models/tts/zonos3-mini",
+  "options": {
+    "seed": 0,
+    "tag": "ximena",
+    "zonos_batch": 1,
+    "zonos_voice": "Ximena",
+    "intelligibility": false
+  },
+  "sample_rate": 44100,
+  "vram_base_mib": 175,
+  "vram_loaded_mib": 1730,
+  "vram_peak_mib": 1900,
+  "vram_net_peak_mib": 1725,
+  "load_s": 1.11,
+  "gen_total_s": 2.17,
+  "audio_total_s": 36.26,
+  "rtf_total": 0.06,
+  "first_short_s": 0.214,
+  "outputs": "C:\\local-ai\\voice\\outputs\\tts\\20261129-112036_zonos3_zonos3-mini_ximena",
+  "files": [
+    {
+      "id": "tts_01",
+      "secs": 0.214,
+      "audio_s": 2.53,
+      "rtf": 0.085,
+      "ttfa_s": 0.059,
+      "stt_hyp": "Claro, ahora mismo lo reviso.",
+      "stt_wer": 0.0
+    },
+    {
+      "id": "tts_02",
+      "secs": 0.373,
+      "audio_s": 6.0,
+      "rtf": 0.062,
+      "ttfa_s": 0.074,
+      "stt_hyp": "El servidor ya está funcionando en el puerto 8080 y el modelo tardó 12 segundos en cargar.",
+      "stt_wer": 0.0
+    },
+    {
+      "id": "tts_03",
+      "secs": 0.277,
+      "audio_s": 4.47,
+      "rtf": 0.062,
+      "ttfa_s": 0.038,
+      "stt_hyp": "¿Quieres que baje el contexto a la mitad o prefieres probar con un modelo más pequeño?",
+      "stt_wer": 0.0
+    },
+    {
+      "id": "tts_04",
+      "secs": 0.319,
+      "audio_s": 5.0,
+      "rtf": 0.064,
+      "ttfa_s": 0.058,
+      "stt_hyp": "La próxima revisión es el martes 14 de enero a las 4 y media de la tarde.",
+      "stt_wer": 0.0
+    },
+    {
+      "id": "tts_05",
+      "secs": 0.756,
+      "audio_s": 15.13,
+      "rtf": 0.05,
+      "ttfa_s": 0.055,
+      "stt_hyp": "Revisé los registros de la última hora y encontré dos errores de memoria. El primero ocurrió al cargar el modelo de visión y el segundo cuando el contexto superó los 100.000 tokens. Te recomiendo reducir el contexto o mover la visión al procesador.",
+      "stt_wer": 0.0
+    },
+    {
+      "id": "tts_06",
+      "secs": 0.235,
+      "audio_s": 3.13,
+      "rtf": 0.075,
+      "ttfa_s": 0.05,
+      "stt_hyp": "Listo, funcionó a la primera, no lo puedo creer.",
+      "stt_wer": 0.0
+    }
+  ],
+  "intelligibility_wer": 0.0
+}

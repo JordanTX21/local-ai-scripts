@@ -141,8 +141,9 @@ class Zonos3:
         self.urllib = urllib.request
         env = dict(os.environ)
         env["PATH"] = os.pathsep.join([str(self.BUILD / "bin" / "Release"), str(self.CUDA_BIN), env["PATH"]])
+        voices_dir = VOICE / "src" / "ZONOS3-Mini" / "assets" / "default_voices"
         cmd = [str(self.BUILD / "Release" / "zonos3-server.exe"), "gguf/backbone-ptq.gguf", "--gpu",
-               "--port", "1919", "--batch", str(args.zonos_batch)]
+               "--port", "1919", "--batch", str(args.zonos_batch), "--tts-default-voices-dir", str(voices_dir)]
         OUTPUTS.mkdir(parents=True, exist_ok=True)
         self.log = open(OUTPUTS / "zonos3-server.log", "w", encoding="utf-8")
         self.proc = subprocess.Popen(cmd, cwd=str(VOICE / "models" / "tts" / "zonos3-mini"), env=env,
@@ -159,16 +160,30 @@ class Zonos3:
         # La voz se registra una vez (POST /v2/speakers, cache de la sesion). Mandarla en base64 en cada peticion
         # anade ~2.6 s fijos antes del primer audio (se vuelve a codificar).
         self.headers = {"Content-Type": "application/json", "X-TTS-Session-ID": "bench-tts"}
-        body = json.dumps({"label": "ref_01", "speaker_audio_name": REF_WAV.name,
-                           "speaker_audio_base64": base64.b64encode(REF_WAV.read_bytes()).decode()}).encode()
-        req = self.urllib.Request(self.URL + "/v2/speakers", data=body, headers=self.headers)
-        self.speaker_id = json.loads(self.urllib.urlopen(req, timeout=120).read())["id"]
+        if args.zonos_voice:  # voz predefinida (assets/default_voices), p. ej. "Ximena" o "Rodrigo"
+            req = self.urllib.Request(self.URL + "/v2/speakers", headers=self.headers)
+            data = json.loads(self.urllib.urlopen(req, timeout=30).read())
+            speakers = data.get("speakers", data) if isinstance(data, dict) else data
+            match = [s for s in speakers
+                     if args.zonos_voice.lower() in ((s.get("label") or "") + (s.get("original_name") or "")).lower()]
+            if not match:
+                raise ValueError(f"No hay voz '{args.zonos_voice}'. Disponibles: {[s.get('label') for s in speakers]}")
+            self.speaker_id = match[0]["id"]
+            print(f"voz predefinida: {match[0].get('label')} ({self.speaker_id})")
+        else:
+            body = json.dumps({"label": "ref_01", "speaker_audio_name": REF_WAV.name,
+                               "speaker_audio_base64": base64.b64encode(REF_WAV.read_bytes()).decode()}).encode()
+            req = self.urllib.Request(self.URL + "/v2/speakers", data=body, headers=self.headers)
+            self.speaker_id = json.loads(self.urllib.urlopen(req, timeout=120).read())["id"]
+        # Volumen: el modelo recibe la sonoridad como condicion (LUFS). Sin ella imita la de la referencia,
+        # y las grabaciones de referencia (~-31 dB de media) salen bajas.
+        self.conditions = {"condition_values": {"loudness": args.zonos_loudness}} if args.zonos_loudness is not None else {}
         self.last_ttfa = None
 
     def generate(self, text, seed):
         import numpy as np
         body = json.dumps({"text": text, "stream": True, "seed": seed, "speaker_mode": "embedding",
-                           "speaker_embedding_id": self.speaker_id}).encode()
+                           "speaker_embedding_id": self.speaker_id, **self.conditions}).encode()
         req = self.urllib.Request(self.URL + "/v2/generate", data=body, headers=self.headers)
         t = time.perf_counter()
         chunks, self.last_ttfa = [], None
@@ -290,6 +305,8 @@ def main():
     ap.add_argument("--cfg-weight", type=float, default=None, help="chatterbox (por defecto 0.5)")
     ap.add_argument("--attn", default=None, help="qwen3-tts: sdpa (por defecto) | eager | flash_attention_2")
     ap.add_argument("--zonos-batch", type=int, default=None, help="zonos3: slots del servidor (por defecto 1; el servidor usa 8)")
+    ap.add_argument("--zonos-voice", help="zonos3: voz predefinida (Ximena, Rodrigo, ...) en vez de clonar ref_01")
+    ap.add_argument("--zonos-loudness", type=float, help="zonos3: sonoridad objetivo en LUFS (p. ej. -18)")
     ap.add_argument("--only", nargs="*")
     ap.add_argument("--report", action="store_true")
     ap.add_argument("--intelligibility", action="store_true", help="transcribe con Whisper los audios de los resultados")

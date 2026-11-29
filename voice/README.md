@@ -107,6 +107,8 @@ Genera las 6 frases de `tts/sentences.json` clonando `voice/refs/ref_01.wav`. Mi
 - Qwen3-TTS 0.6B tarda lo mismo que 1.7B: el límite es el coste fijo de cada paso de generación, no el cálculo en la GPU. Una primera medición mientras se compilaba ZONOS (CPU al 100 %) dio RTF 3.7 y se descartó.
 - La inteligibilidad no los distingue (el único fallo es el mismo en todos: "a la primera" → "la primera"). El acento y la naturalidad hay que juzgarlos escuchando.
 - **ZONOS3-Mini** (servidor ggml, modo `embedding`, después de desactivar Smart App Control): RTF 0.06, primer audio en streaming 30-70 ms, 2.2 GB, carga 1.2 s, inteligibilidad 0.0 %. Hay que registrar la voz una vez con `POST /v2/speakers` y generar con `speaker_embedding_id`. Si se manda `speaker_audio_base64` en cada petición, se vuelve a codificar y añade ~2.6 s fijos. Para ejecutarlo hacen falta en el PATH `build-cuda\bin\Release` (DLL de ggml) y `CUDA\v13.2\bin\x64`.
+- **Volumen de ZONOS:** el modelo recibe la sonoridad como condición (`condition_values: {"loudness": LUFS}`). Sin ella, imita la referencia: clonando `ref_01` (grabada a ~-31 dB) salía a -36/-41 dB, muy bajo. Con `--zonos-loudness -18` sale a -15/-22 dB de media, sin saturar (el servidor aplica un limitador a -1 dBFS).
+- **Voces predefinidas de ZONOS en español:** `Ximena` (mujer) y `Rodrigo` (hombre), en `assets/default_voices/Spanish` (el servidor las carga con `--tts-default-voices-dir`). Se eligen con `--zonos-voice Ximena`. Inteligibilidad 0.0 %.
 - Valoración de escucha (usuario peruano): Qwen3-TTS suena lo más natural, sin diferencia apreciable entre 0.6B y 1.7B. Chatterbox suena más robótico, y es-mx-latam dio acento argentino en `tts_02`.
 
 ## LLM + voz a la vez (`bench_coexist.py`)
@@ -130,4 +132,5 @@ Resultados con Whisper turbo int8 + ZONOS3-Mini (2026-11-29):
 
 - Los tok/s del LLM varían mucho entre repeticiones (72-100 con la misma configuración, por la aceptación del draft MTP). Con la voz cargada pero en reposo no hay una pérdida medible.
 - La visión (mmproj BF16) ocupa unos 330 MiB.
+- **KV q8_0 con visión** (`--kv q8_0`): 131k desborda (398 → 660 MiB), 98k desborda (410 → 552 MiB), **65k cabe justo** (11.8 GB, 346 → 424 MiB). Con la voz cargada da el mismo contexto que f16 sin visión, pero conserva la visión.
 - Con **Qwen3-TTS 0.6B** en lugar de ZONOS (32k sin visión) desborda (204 → 484 MiB) y tarda 5 s en una frase de 2 s. No sirve para conversar, pero sí para narrar con tu voz clonada sin el LLM cargado. Con 1120 ms el WER es mejor que en modo offline (8.8 %). Para saber cuándo el usuario terminó de hablar sigue haciendo falta un VAD.

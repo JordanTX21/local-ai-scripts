@@ -47,11 +47,11 @@ def shared_usage_mib():
     return int(nv["SharedUsage"]) / 2**20
 
 
-def llm_cmd(ctx, mmproj):
+def llm_cmd(ctx, mmproj, kv="f16"):
     cmd = [str(LLAMA), "-m", str(GEMMA / "gemma-4-12B-it-qat-UD-Q4_K_XL.gguf"),
            "--model-draft", str(GEMMA / "MTP" / "mtp-gemma-4-12B-it-Q4_0.gguf"),
            "-ngl", "999", "--fit", "off", "-fa", "on", "-c", str(ctx),
-           "--cache-type-k", "f16", "--cache-type-v", "f16", "--cache-type-k-draft", "f16", "--cache-type-v-draft", "f16",
+           "--cache-type-k", kv, "--cache-type-v", kv, "--cache-type-k-draft", kv, "--cache-type-v-draft", kv,
            "--spec-type", "draft-mtp", "--spec-draft-n-max", "4", "--reasoning", "on",
            "--temp", "1.0", "--top-p", "0.95", "--top-k", "64", "--min-p", "0.0",
            "-np", "1", "--kv-unified", "--cache-idle-slots", "--threads", "6", "--threads-batch", "12",
@@ -109,6 +109,7 @@ def main():
     ap = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
     ap.add_argument("--ctx", type=int, nargs="+", default=[131072, 32768])
     ap.add_argument("--no-mmproj", action="store_true", help="sin vision (no carga el mmproj en la GPU)")
+    ap.add_argument("--kv", default="f16", choices=["f16", "q8_0", "q4_0"], help="tipo de KV cache (K y V iguales, tambien el draft)")
     ap.add_argument("--tts", default="zonos3", choices=["zonos3", "qwen3-tts"])
     ap.add_argument("--tts-model", default=None)
     args = ap.parse_args()
@@ -121,14 +122,14 @@ def main():
     mon = b.VramMonitor()
     results = []
     for ctx in args.ctx:
-        print(f"\n=== Gemma-4-12B ctx {ctx} f16{' sin vision' if args.no_mmproj else ' con vision en GPU'} + Whisper turbo int8 + {args.tts}")
+        print(f"\n=== Gemma-4-12B ctx {ctx} {args.kv}{' sin vision' if args.no_mmproj else ' con vision en GPU'} + Whisper turbo int8 + {args.tts}")
         base_vram, base_shared = mon.used_mib(), shared_usage_mib()
         log = open(t.OUTPUTS / f"coexist-llama-{ctx}.log", "w", encoding="utf-8")
-        llm = subprocess.Popen(llm_cmd(ctx, not args.no_mmproj), cwd=str(SCRIPTS), stdout=log, stderr=subprocess.STDOUT)
+        llm = subprocess.Popen(llm_cmd(ctx, not args.no_mmproj, args.kv), cwd=str(SCRIPTS), stdout=log, stderr=subprocess.STDOUT)
         try:
             wait_llm(llm)
             llm_tps()  # calentamiento
-            r = {"ctx": ctx, "mmproj": not args.no_mmproj, "tts": args.tts, "tts_model": tts_model,
+            r = {"ctx": ctx, "kv": args.kv, "mmproj": not args.no_mmproj, "tts": args.tts, "tts_model": tts_model,
                  "base_vram_mib": round(base_vram), "base_shared_mib": round(base_shared)}
             r["llm_vram_mib"], r["llm_shared_mib"] = round(mon.used_mib()), round(shared_usage_mib())
             r["llm_alone_tps"], r["llm_alone_runs"] = llm_tps()
@@ -165,7 +166,7 @@ def main():
                 pass
             time.sleep(3)
 
-    out = HERE / "coexist-results" / f"{dt.datetime.now():%Y%m%d-%H%M%S}_gemma_{args.tts}{'_novision' if args.no_mmproj else ''}.json"
+    out = HERE / "coexist-results" / f"{dt.datetime.now():%Y%m%d-%H%M%S}_gemma_{args.kv}_{args.tts}{'_novision' if args.no_mmproj else ''}.json"
     out.parent.mkdir(exist_ok=True)
     out.write_text(json.dumps(results, ensure_ascii=False, indent=2), encoding="utf-8")
     print(f"\nresultados: {out.relative_to(SCRIPTS)}")
