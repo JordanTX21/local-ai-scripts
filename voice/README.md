@@ -111,6 +111,37 @@ Genera las 6 frases de `tts/sentences.json` clonando `voice/refs/ref_01.wav`. Mi
 - **Voces predefinidas de ZONOS en español:** `Ximena` (mujer) y `Rodrigo` (hombre), en `assets/default_voices/Spanish` (el servidor las carga con `--tts-default-voices-dir`). Se eligen con `--zonos-voice Ximena`. Inteligibilidad 0.0 %.
 - Valoración de escucha (usuario peruano): Qwen3-TTS suena lo más natural, sin diferencia apreciable entre 0.6B y 1.7B. Chatterbox suena más robótico, y es-mx-latam dio acento argentino en `tts_02`.
 
+## Agente de voz (`agent/agent.py`)
+
+```cmd
+voice\agent\run.bat                     :: Rodrigo, sin razonamiento, mic Yeti, salida HAYLOU
+voice\agent\run.bat --think             :: con razonamiento de Gemma
+voice\agent\run.bat --voice Ximena      :: u otra voz; o --voice ruta\a\voz.wav para clonar
+voice\agent\run.bat --simulate ..\voice\samples\stt\stt_01.wav ..\voice\samples\stt\stt_02.wav --no-play   :: medir sin hablar
+```
+
+Arranca `llm\windows\Gemma\Gemma-4-12B.bat --VOICE` (puerto 8080) y el servidor de ZONOS (1919), y los cierra al salir (Ctrl+C). Usa el venv `voice-agent` (faster-whisper, sounddevice).
+
+1. **VAD**: Silero v6 (el ONNX que trae faster-whisper, sin PyTorch), en pasos de 32 ms. Un turno empieza con 96 ms de voz (probabilidad ≥ 0.5) y termina con 500 ms de silencio (< 0.35). Incluye 320 ms de audio previo.
+2. **STT**: Whisper large-v3-turbo int8 con `initial_prompt` de vocabulario técnico.
+3. **LLM**: Gemma-4-12B-voice en streaming, con un system prompt de respuestas breves y sin markdown. Sin `--think` envía `chat_template_kwargs: {"enable_thinking": false}`. `reasoning_budget: 0` no desactiva el razonamiento.
+4. **Troceo**: el texto se corta en frases (`. ! ? … ; :` o salto de línea). La primera frase también se corta en una coma pasados 40 caracteres.
+5. **TTS**: ZONOS3-Mini en streaming (Rodrigo, -18 LUFS). El PCM se reproduce según llega.
+6. **Interrupción**: si hablas mientras responde (250 ms con probabilidad ≥ 0.6), se calla. En el historial queda solo lo que llegó a sonar (frases completas y la parte proporcional de la que sonaba). Con altavoces el micrófono oiría la respuesta: usar auriculares.
+7. **Pausas** (`--merge-window-s 3`): si vuelves a hablar menos de 3 s después de haber terminado, era una pausa. Se descarta la respuesta en curso y el texto se une al anterior. Sin esto, cualquier pausa de más de 500 ms partía la frase en varios turnos que se interrumpían entre sí.
+
+Cada turno se guarda en `voice/outputs/agent/turns.jsonl`, con las latencias desde que dejaste de hablar.
+
+### Latencia (simulación con stt_01..07, sin reproducir, 2026-11-29)
+
+| | Fin de habla → 1er audio | Desglose típico |
+|---|---|---|
+| **Sin razonamiento** | **1.4-1.8 s** | 0.5 s de silencio + Whisper 0.5-0.8 s + 1er token 0.15-0.3 s + 1a frase 0.1-0.3 s + 1er audio de ZONOS 0.1-0.2 s |
+| Con razonamiento (`--think`) | 4.1-10.8 s | el razonamiento retrasa el primer token del texto 3-10 s |
+
+- Whisper tarda 0.5-0.8 s en el agente, frente a 0.25-0.3 s con la GPU libre: comparte la GPU con Gemma y ZONOS.
+- A esto se suma la latencia de los auriculares Bluetooth (no medida; el driver MME no la informa).
+
 ## LLM + voz a la vez (`bench_coexist.py`)
 
 ```powershell
