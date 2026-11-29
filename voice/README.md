@@ -123,14 +123,24 @@ voice\agent\run.bat --simulate ..\voice\samples\stt\stt_01.wav ..\voice\samples\
 Arranca `llm\windows\Gemma\Gemma-4-12B.bat --VOICE` (puerto 8080) y el servidor de ZONOS (1919), y los cierra al salir (Ctrl+C). Usa el venv `voice-agent` (faster-whisper, sounddevice).
 
 1. **VAD**: Silero v6 (el ONNX que trae faster-whisper, sin PyTorch), en pasos de 32 ms. Un turno empieza con 96 ms de voz (probabilidad ≥ 0.5) y termina con 500 ms de silencio (< 0.35). Incluye 320 ms de audio previo.
-2. **STT**: Whisper large-v3-turbo int8 con `initial_prompt` de vocabulario técnico.
+2. **STT**: Whisper large-v3-turbo int8, calentado con un audio real (con silencio, la primera frase tardaba 2.2 s). Sin `initial_prompt` por defecto (`--whisper-prompt` lo activa): con audio corto o ruido repetía el prompt ("Términos e Inkling"). Se descartan los segmentos de no-voz (`no_speech_prob > 0.6` con `avg_logprob < -1`, o compresión > 2.4) y las alucinaciones típicas de subtítulos ("Gracias por ver el video", "Subtítulos por…", Amara.org). Lo descartado se guarda en `ignored.jsonl`.
 3. **LLM**: Gemma-4-12B-voice en streaming, con un system prompt de respuestas breves y sin markdown. Sin `--think` envía `chat_template_kwargs: {"enable_thinking": false}`. `reasoning_budget: 0` no desactiva el razonamiento.
 4. **Troceo**: el texto se corta en frases (`. ! ? … ; :` o salto de línea). La primera frase también se corta en una coma pasados 40 caracteres.
 5. **TTS**: ZONOS3-Mini en streaming (Rodrigo, -18 LUFS). El PCM se reproduce según llega.
-6. **Interrupción**: si hablas mientras responde (250 ms con probabilidad ≥ 0.6), se calla. En el historial queda solo lo que llegó a sonar (frases completas y la parte proporcional de la que sonaba). Con altavoces el micrófono oiría la respuesta: usar auriculares.
+6. **Interrupción en dos pasos**: si el VAD detecta voz mientras responde (250 ms con probabilidad ≥ 0.6), **pausa** la reproducción. Cuando terminas, Whisper decide. Si dijiste algo, se corta la respuesta y en el historial queda solo lo que llegó a sonar. Si era ruido o una alucinación, **la respuesta continúa** donde se pausó. Con altavoces el micrófono oiría la respuesta: usar auriculares.
 7. **Pausas** (`--merge-window-s 3`): si vuelves a hablar menos de 3 s después de haber terminado, era una pausa. Se descarta la respuesta en curso y el texto se une al anterior. Sin esto, cualquier pausa de más de 500 ms partía la frase en varios turnos que se interrumpían entre sí.
 
-Cada turno se guarda en `voice/outputs/agent/turns.jsonl`, con las latencias desde que dejaste de hablar.
+Cada turno se guarda en `voice/outputs/agent/turns.jsonl`, con las latencias desde que dejaste de hablar. Con `--save-audio`, cada intervención se guarda también en `voice/outputs/agent/utterances/` (local), para revisar qué disparó el VAD.
+
+### Primera prueba en vivo (2026-11-29, Yeti + HAYLOU S40, 12 turnos)
+
+- **Fin de habla → empieza a sonar, incluida la latencia de los auriculares (186 ms según el driver): 1.35-1.93 s**, normalmente ~1.75 s. Whisper tardó ~0.5 s por turno.
+- La unión tras una pausa funcionó: "Puedes decirme tres ejemplos de…" + "Verbos en diferentes tiempos" llegó como una sola pregunta.
+- **Problemas, ya corregidos:**
+  - Cinco "Gracias por ver el video." que el usuario no dijo (Whisper sobre un sonido que disparó el VAD). Cuatro cortaron la respuesta que sonaba.
+  - Un "Términos e Inkling." (el `initial_prompt` repetido).
+  - La primera transcripción tardó 2.2 s.
+- Prueba de integración tras los cambios (alucinación sintetizada mientras sonaba la respuesta, y luego una interrupción real): la alucinación se ignoró y la respuesta continuó. La interrupción real la cortó.
 
 ### Latencia (simulación con stt_01..07, sin reproducir, 2026-11-29)
 

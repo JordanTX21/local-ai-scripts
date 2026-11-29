@@ -47,7 +47,10 @@ SYSTEM_PROMPT = (
     "responde de forma breve y natural, normalmente en una a tres frases. No uses markdown, listas, emojis, "
     "tablas ni bloques de código. Si te piden algo largo, resume lo esencial y ofrece ampliar."
 )
-WHISPER_PROMPT = "Asistente local con llama.cpp, Gemma, Qwen, Bonsai e Inkling. Términos: VRAM, GPU, caché KV, contexto, agente."
+# Frases que Whisper inventa con ruido o silencio (subtitulos de videos). Si la transcripcion es solo eso, se descarta.
+HALLUCINATIONS = re.compile(
+    r"(gracias por ver( el v[ií]deo)?( hasta la pr[oó]xima)?|suscr[ií]bete( al canal)?|"
+    r"subt[ií]tulos? (realizados? )?por .*|.*amara org.*)")
 
 
 def log(msg):
@@ -92,6 +95,7 @@ class Player:
         self.played = 0          # muestras ya entregadas a la tarjeta (contador global)
         self.queued = 0          # muestras encoladas (contador global)
         self.first_play_cb = None
+        self.paused = False      # pausa durante una posible interrupcion (hasta que Whisper confirme que hablaste)
         self.enabled = enabled
         self.latency = 0.0
         if enabled:
@@ -106,7 +110,7 @@ class Player:
         out.fill(0)
         n = 0
         with self.lock:
-            while n < frames and self.buf:
+            while not self.paused and n < frames and self.buf:
                 a = self.buf[0]
                 take = min(len(a), frames - n)
                 out[n:n + take] = a[:take]
@@ -138,6 +142,15 @@ class Player:
             self.buf.clear()
             self.queued -= dropped
             self.first_play_cb = None
+            self.paused = False
+
+    def pause(self):
+        with self.lock:
+            self.paused = True
+
+    def resume(self):
+        with self.lock:
+            self.paused = False
 
     def busy(self):
         with self.lock:
@@ -348,14 +361,18 @@ class Agent:
         self.history = [{"role": "system", "content": SYSTEM_PROMPT}]
         self.turn = None
         self.pending_prefix = ""     # texto del turno anterior cuando el usuario solo hizo una pausa
+        self.barge = None            # posible interrupcion pendiente de confirmar por Whisper
         self.metrics_file = open(OUT / "turns.jsonl", "a", encoding="utf-8")
+        self.ignored_file = open(OUT / "ignored.jsonl", "a", encoding="utf-8")   # lo descartado como ruido
 
     def setup(self):
         add_nvidia_dll_dirs()
         from faster_whisper import WhisperModel
         log("cargando Whisper large-v3-turbo int8...")
         self.stt = WhisperModel("large-v3-turbo", device="cuda", compute_type="int8")
-        self.stt.transcribe(np.zeros(SR_IN, np.float32), language="es")  # calentamiento
+        # Calentamiento con voz real: con silencio Whisper apenas decodifica y la primera frase real tardaba 2.2 s.
+        warm = VOICE / "samples" / "stt" / "stt_01.wav"
+        self.stt.transcribe(str(warm) if warm.exists() else np.zeros(SR_IN, np.float32), language="es")
         self.vad = SileroVAD()
         self.player = Player(self.args.output_device, enabled=not self.args.no_play)
         self.tts = Zonos(self.args.tts_port, self.args.voice, self.args.loudness)
@@ -364,21 +381,52 @@ class Agent:
         log(f"listo. Salida con latencia de {self.player.latency * 1000:.0f} ms (estimada por el driver). Habla cuando quieras; Ctrl+C para salir.")
 
     def transcribe(self, audio):
-        segs, _ = self.stt.transcribe(audio, language="es", beam_size=5, vad_filter=False, initial_prompt=WHISPER_PROMPT)
-        return " ".join(s.text.strip() for s in segs).strip()
+        """Devuelve (texto, motivo_descarte). Descarta segmentos de probable no-voz y alucinaciones tipicas."""
+        segs, _ = self.stt.transcribe(audio, language="es", beam_size=5, vad_filter=False,
+                                      initial_prompt=self.args.whisper_prompt)
+        kept, dropped = [], []
+        for s in segs:
+            # Umbrales de Whisper: no_speech_prob > 0.6 con avg_logprob < -1 = silencio/ruido; compresion > 2.4 = bucle.
+            if (s.no_speech_prob > 0.6 and s.avg_logprob < -1.0) or s.compression_ratio > 2.4:
+                dropped.append(f"{s.text.strip()} (no_speech {s.no_speech_prob:.2f}, logprob {s.avg_logprob:.2f})")
+            else:
+                kept.append(s.text.strip())
+        text = " ".join(kept).strip()
+        norm = " ".join(re.sub(r"[^\w\s]", " ", text.lower()).split())
+        if norm and HALLUCINATIONS.fullmatch(norm):
+            return "", f"alucinación típica: \"{text}\""
+        if not text:
+            return "", ("segmentos de no-voz: " + "; ".join(dropped)) if dropped else "sin texto"
+        return text, None
 
     def speaking(self):
         return self.turn is not None and not self.turn.finished()
 
     def on_utterance(self, audio, t_speech_end):
         m = {"t_speech_end": t_speech_end, "audio_s": round(len(audio) / SR_IN, 2), "think": self.args.think}
+        if self.args.save_audio:  # para revisar falsos disparos del VAD (se queda en disco local)
+            d = OUT / "utterances"
+            d.mkdir(exist_ok=True)
+            m["wav"] = str(d / f"{dt.datetime.now():%Y%m%d-%H%M%S-%f}.wav")
+            with wave.open(m["wav"], "wb") as w:
+                w.setnchannels(1)
+                w.setsampwidth(2)
+                w.setframerate(SR_IN)
+                w.writeframes((np.clip(audio, -1, 1) * 32767).astype(np.int16).tobytes())
         t0 = time.perf_counter()
-        text = self.transcribe(audio)
+        text, why = self.transcribe(audio)
         m["t_stt_done"] = time.perf_counter()
         m["stt_s"] = round(m["t_stt_done"] - t0, 3)
         if not text or len(text) < 2:
-            log("(no se entendió nada)")
+            log(f"(ignorado: {why or 'texto vacío'})" + (" - la respuesta continúa" if self.barge else ""))
+            self.ignored_file.write(json.dumps({"date": dt.datetime.now().isoformat(timespec="seconds"),
+                                                "audio_s": m["audio_s"], "reason": why, "during_reply": bool(self.barge),
+                                                "wav": m.get("wav")},
+                                               ensure_ascii=False) + "\n")
+            self.ignored_file.flush()
+            self.cancel_barge()
             return
+        self.confirm_barge()
         if self.pending_prefix:
             text = f"{self.pending_prefix} {text}"
             self.pending_prefix = ""
@@ -388,6 +436,27 @@ class Agent:
         self.finish_turn()
         self.turn = Turn(self, text, m)
         self.turn.start()
+
+    def confirm_barge(self):
+        """Whisper confirmo que hablaste durante la respuesta: cortarla (o unir el texto si solo fue una pausa)."""
+        if not self.barge or self.turn is None:
+            self.barge = None
+            return
+        heard = self.turn.interrupt()
+        since_end = self.barge["since_end"]
+        self.barge = None
+        if since_end <= self.args.merge_window_s:
+            log(f"(continúas tras {since_end:.1f} s de pausa: se descarta la respuesta y se une el texto)")
+            self.finish_turn(interrupted_text=heard, continuation=True)
+        else:
+            log(f"(interrumpido; llegó a sonar: \"{heard}\")")
+            self.finish_turn(interrupted_text=heard)
+
+    def cancel_barge(self):
+        """Era ruido: la respuesta sigue donde se pauso."""
+        if self.barge:
+            self.player.resume()
+            self.barge = None
 
     def finish_turn(self, interrupted_text=None, continuation=False):
         """Cierra el turno anterior: guarda en el historial lo que se dijo (o se llego a oir) y las metricas.
@@ -406,7 +475,7 @@ class Agent:
         rel = {k[2:] + "_ms": round((v - base) * 1000) for k, v in m.items() if k.startswith("t_") and k != "t_speech_end"}
         if "t_play" in m:
             rel["play_plus_device_ms"] = round((m["t_play"] - base + self.player.latency) * 1000)
-        rec = {"date": dt.datetime.now().isoformat(timespec="seconds"), "user": m.get("user"), "assistant": said,
+        rec = {"date": dt.datetime.now().isoformat(timespec="seconds"), "user": m.get("user"), "assistant": said, "wav": m.get("wav"),
                "interrupted": interrupted_text is not None, "continuation": continuation, "merged": m.get("merged", False),
                "think": m["think"], "audio_s": m["audio_s"], "stt_s": m["stt_s"], **rel}
         self.metrics_file.write(json.dumps(rec, ensure_ascii=False) + "\n")
@@ -445,14 +514,10 @@ class Agent:
                         if a.no_barge_in:
                             voiced = 0
                             continue
-                        heard = self.turn.interrupt()
-                        since_end = time.perf_counter() - self.turn.m["t_speech_end"]
-                        if since_end <= a.merge_window_s:   # solo era una pausa: continuar la misma frase
-                            log(f"(continúas tras {since_end:.1f} s de pausa: se descarta la respuesta y se une el texto)")
-                            self.finish_turn(interrupted_text=heard, continuation=True)
-                        else:
-                            log(f"(interrumpido; llegó a sonar: \"{heard}\")")
-                            self.finish_turn(interrupted_text=heard)
+                        # Posible interrupcion: pausar y esperar a que Whisper confirme que hablaste (confirm_barge)
+                        # o que era ruido (cancel_barge, la respuesta continua).
+                        self.player.pause()
+                        self.barge = {"since_end": time.perf_counter() - self.turn.m["t_speech_end"]}
                     in_speech, speech, silent = True, list(preroll), 0
             else:
                 speech.append(chunk)
@@ -464,6 +529,8 @@ class Agent:
                     preroll.clear()
                     if len(audio) / SR_IN >= a.min_utterance_s:
                         self.on_utterance(audio, t_end)
+                    else:
+                        self.cancel_barge()
         # fin de --simulate: esperar a que termine la ultima respuesta
         while self.turn is not None and not self.turn.finished():
             time.sleep(0.05)
@@ -552,6 +619,8 @@ def main():
     ap.add_argument("--no-barge-in", action="store_true", help="no permitir interrupciones")
     ap.add_argument("--merge-window-s", type=float, default=3.0,
                     help="si vuelves a hablar antes de estos segundos desde que terminaste, se une al turno anterior")
+    ap.add_argument("--whisper-prompt", default=None,
+                    help="initial_prompt de Whisper (vocabulario). Desactivado por defecto: con audio corto o ruido lo repetia")
     ap.add_argument("--min-utterance-s", type=float, default=0.3)
     ap.add_argument("--max-utterance-s", type=float, default=30.0)
     ap.add_argument("--llm-port", type=int, default=8080)
@@ -559,6 +628,7 @@ def main():
     ap.add_argument("--no-start-llm", action="store_true", help="no arrancar Gemma (ya esta corriendo en --llm-port)")
     ap.add_argument("--simulate", nargs="+", help="WAV que sustituyen al microfono (para medir)")
     ap.add_argument("--no-play", action="store_true", help="no reproducir (con --simulate)")
+    ap.add_argument("--save-audio", action="store_true", help="guardar cada intervencion en voice/outputs/agent/utterances/")
     args = ap.parse_args()
 
     args.input_device = None if args.simulate else find_device(args.input_device, "input")
@@ -575,6 +645,11 @@ def main():
     except KeyboardInterrupt:
         pass
     finally:
+        if AGENT is not None and AGENT.turn is not None:  # guardar el ultimo turno (Ctrl+C a mitad de respuesta)
+            try:
+                AGENT.finish_turn(interrupted_text=AGENT.turn.full_text.strip() if not AGENT.turn.finished() else None)
+            except Exception as e:
+                log(f"no se pudo guardar el ultimo turno: {e}")
         servers.stop()
         log("servidores cerrados")
 
