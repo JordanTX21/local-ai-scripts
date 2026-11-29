@@ -1,0 +1,51 @@
+<!doctype html>
+<html><head><meta charset="utf-8"><style>
+  body { margin:0; width:900px; height:640px; background:#fff; font-family: Arial, sans-serif; color:#222; }
+  .wrap { display:grid; grid-template-columns: 440px 440px; gap:20px; padding:10px; }
+  h1 { font-size:26px; margin:6px 0 10px; }
+  table { border-collapse:collapse; font-size:17px; width:420px; }
+  th, td { border:1px solid #888; padding:6px 8px; text-align:left; }
+  th { background:#eee; }
+  .box { border:1px solid #ccc; height:290px; position:relative; }
+  .lbl { font-size:15px; font-weight:bold; margin:4px 0; }
+  .bars { display:flex; align-items:flex-end; gap:28px; height:210px; padding:10px 20px 0; border-bottom:2px solid #333; }
+  .bar { width:60px; background:#5b7fbf; }
+  .months { display:flex; gap:28px; padding:4px 20px; font-size:16px; }
+  .months span { width:60px; text-align:center; }
+</style></head><body>
+<div class="wrap">
+  <div>
+    <h1>Factura N° 4827</h1>
+    <table>
+      <tr><th>Producto</th><th>Cantidad</th><th>Precio unitario</th></tr>
+      <tr><td>Teclado</td><td>2</td><td>45.50</td></tr>
+      <tr><td>Monitor</td><td>1</td><td>189.90</td></tr>
+      <tr><td>Cable HDMI</td><td>3</td><td>7.25</td></tr>
+    </table>
+    <p class="lbl" style="margin-top:22px">Ventas por mes</p>
+    <div class="bars">
+      <div class="bar" style="height:90px"></div>
+      <div class="bar" style="height:165px"></div>
+      <div class="bar" style="height:60px"></div>
+      <div class="bar" style="height:200px"></div>
+    </div>
+    <div class="months"><span>Ene</span><span>Feb</span><span>Mar</span><span>Abr</span></div>
+  </div>
+  <div>
+    <p class="lbl">Figuras</p>
+    <div class="box">
+      <svg width="438" height="288">
+        <circle cx="50"  cy="50"  r="26" fill="#d62828"/>
+        <rect   x="120" y="30"  width="48" height="48" fill="#1d4ed8"/>
+        <polygon points="250,25 280,80 220,80" fill="#16a34a"/>
+        <circle cx="360" cy="60"  r="26" fill="#d62828"/>
+        <rect   x="40"  y="140" width="48" height="48" fill="#1d4ed8"/>
+        <circle cx="180" cy="170" r="26" fill="#d62828"/>
+        <polygon points="300,135 330,190 270,190" fill="#16a34a"/>
+        <rect   x="370" y="150" width="48" height="48" fill="#1d4ed8"/>
+        <circle cx="120" cy="250" r="26" fill="#d62828"/>
+      </svg>
+    </div>
+  </div>
+</div>
+</body></html>

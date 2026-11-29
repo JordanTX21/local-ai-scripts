@@ -1,0 +1,9 @@
+Resuelve paso a paso, razonando con cuidado y verificando cada resultado antes de responder:
+
+1) ¿Cuántos enteros positivos n, con 1 <= n <= 1000, cumplen que n^2 + n + 1 es divisible por 7?
+
+2) Se lanzan tres dados justos de seis caras. ¿Cuál es la probabilidad exacta de que la suma sea 10? Da la fracción simplificada.
+
+3) Un tren sale de la ciudad A hacia B a 80 km/h a las 9:00. Otro sale de B hacia A a 120 km/h a las 9:30. La distancia entre A y B es 340 km. ¿A qué hora se cruzan y a cuántos km de A?
+
+Al final da un resumen con las tres respuestas.

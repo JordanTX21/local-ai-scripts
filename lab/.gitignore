@@ -1,0 +1,4 @@
+# Artefactos de cada ejecucion (respuestas crudas, logs del servidor, copias de trabajo del agente)
+results/work/
+__pycache__/
+*.pyc

@@ -1,0 +1,8 @@
+Analiza la imagen y responde:
+1) Cual es el numero de la factura?
+2) Calcula el total de la factura (suma de cantidad x precio unitario de cada producto).
+3) En el recuadro "Figuras", cuantos circulos rojos, cuadrados azules y triangulos verdes hay?
+4) En el grafico "Ventas por mes", que mes tiene la barra mas alta y cual la mas baja?
+
+Al final, escribe una linea con SOLO este JSON (sin bloque de codigo):
+{"factura": "...", "total": 0.0, "circulos_rojos": 0, "cuadrados_azules": 0, "triangulos_verdes": 0, "mes_max": "...", "mes_min": "..."}

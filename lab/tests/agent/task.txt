@@ -1,0 +1,1 @@
+Este repositorio tiene tests que fallan. Ejecuta los tests con el comando: python -m unittest discover -s tests . Encuentra y corrige los bugs en el paquete inventory para que todos los tests pasen. No modifiques los archivos de la carpeta tests. Cuando termines, vuelve a ejecutar los tests para verificar y resume que cambiaste.

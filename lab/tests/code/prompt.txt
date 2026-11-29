@@ -1,0 +1,11 @@
+Implementa en Python 3 un modulo con una funcion evaluate(expr: str) -> float que evalue expresiones aritmeticas SIN usar eval, exec, ast ni librerias externas.
+
+Requisitos:
+- Operadores binarios + - * / y potencia ^ (asociativa por la derecha: 2^3^2 = 512).
+- Precedencia: ^ mayor que el menos unario, que es mayor que * /, que es mayor que + -. Es decir, -2^2 = -4.
+- Menos y mas unarios, incluso repetidos: --3 = 3, 2*-3 = -6.
+- Parentesis anidados, numeros decimales (3.5, .5) y espacios arbitrarios.
+- Errores: lanza ValueError con un mensaje claro ante sintaxis invalida (parentesis desbalanceados, operador final, caracteres desconocidos, expresion vacia) y ZeroDivisionError al dividir entre cero.
+- Implementalo como un parser de descenso recursivo con un tokenizador separado.
+
+Entrega UN solo bloque de codigo python con el modulo completo y, al final, pruebas unittest que cubran los casos normales y los errores (ejecutables con if __name__ == "__main__": unittest.main()).

@@ -1,0 +1,110 @@
+{
+  "model": "Gemma-4-12B",
+  "profile": "agent",
+  "started": "2026-11-28T19:35:43",
+  "host": "JordanTX21",
+  "results": [
+    {
+      "ok": true,
+      "score": "88.7 tok/s",
+      "metrics": {
+        "seconds": 17.249343156814575,
+        "gen_tokens": 1500,
+        "tok_s": 88.68082451987529,
+        "prompt_tok_s": 125.07126153273379,
+        "draft_accepted": 1052,
+        "draft_total": 1784,
+        "vram_used_mib": 10857,
+        "vram_total_mib": 12288,
+        "gpu_dedicated_mib": 10862,
+        "gpu_shared_mib": 650,
+        "spill": false
+      },
+      "test": "bench"
+    },
+    {
+      "ok": true,
+      "score": "3/3",
+      "metrics": {
+        "seconds": 39.06395483016968,
+        "finish": "stop",
+        "gen_tokens": 4147,
+        "tok_s": 106.8459493247135,
+        "reasoning_chars": 5599,
+        "content_chars": 3540,
+        "max_12gram_repeats": 2,
+        "checks": {
+          "286": true,
+          "1/8": true,
+          "11:00 y 160 km": true
+        }
+      },
+      "test": "reasoning"
+    },
+    {
+      "ok": true,
+      "score": "41/44",
+      "metrics": {
+        "seconds": 183.5313892364502,
+        "finish": "stop",
+        "gen_tokens": 14853,
+        "tok_s": 81.07507337807274,
+        "reasoning_chars": 36967,
+        "content_chars": 8621,
+        "max_12gram_repeats": 2,
+        "hidden_output_tail": "OCULTAS: 41/44 correctas",
+        "own_tests": "OK"
+      },
+      "test": "code"
+    },
+    {
+      "ok": true,
+      "score": "7/7",
+      "metrics": {
+        "seconds": 10.986228227615356,
+        "finish": "stop",
+        "gen_tokens": 1128,
+        "tok_s": 108.00364509906386,
+        "reasoning_chars": 2212,
+        "content_chars": 498,
+        "max_12gram_repeats": 1,
+        "prompt_tokens": 426,
+        "seconds_to_first_token": 0.5513952276153553,
+        "answer": {
+          "factura": "4827",
+          "total": 302.65,
+          "circulos_rojos": 4,
+          "cuadrados_azules": 3,
+          "triangulos_verdes": 2,
+          "mes_max": "Abr",
+          "mes_min": "Mar"
+        },
+        "wrong": []
+      },
+      "test": "vision"
+    },
+    {
+      "ok": true,
+      "score": "4/4",
+      "metrics": {
+        "seconds": 48.608744621276855,
+        "timed_out": false,
+        "visible_tests": "OK",
+        "hidden_tests": "OK",
+        "tests_modified": [],
+        "files_changed": [
+          "inventory/report.py",
+          "inventory/store.py"
+        ],
+        "junk_files": [],
+        "tool_calls": 14,
+        "tools": {
+          "bash": 8,
+          "read": 4,
+          "edit": 2
+        }
+      },
+      "test": "agent"
+    }
+  ]
+}

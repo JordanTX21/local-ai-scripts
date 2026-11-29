@@ -32,7 +32,8 @@ llama.cpp/
     │   ├── Qwen/Qwen3.6-35B.bat  Qwen3.5-9B.bat  Qwen3.5-4B.bat
     │   ├── Gemma/Gemma-4-12B.bat
     │   └── Prism/Bonsai-2.5-27B.bat
-    └── linux/                           # mismos scripts en .sh (+ llama-build.sh, openwebui-docker.sh)
+    ├── linux/                           # mismos scripts en .sh (+ llama-build.sh, openwebui-docker.sh)
+    └── lab/                             # bateria de pruebas automatizada (ver lab/README.md)
 ```
 
 ## Configuración
@@ -198,6 +199,53 @@ Imagen sintética (generada con Chrome headless) con contenido conocido: una fac
 
 - **Todos interpretan bien la imagen.** El 1/7 del 4B `fast` no es un error de visión: el modelo escribió el JSON correcto mientras razonaba, y al repetirlo como respuesta final DRY penalizó la copia, así que metió un `-` delante de cada valor (`-302.65`, `-4`, `-Abr`...).
 - **Visión en CPU (perfil agente) frente a GPU (`fast`):** con imágenes de ~1 200 tokens (Qwen y Bonsai), la CPU añade unos **10-12 s** antes de empezar a responder. Gemma codifica cada imagen en solo 433 tokens y casi no lo nota. Si vas a pasar muchas imágenes, usa `--FAST`.
+
+## Pruebas de agente (Pi)
+
+Tarea de agente con herramientas usando [Pi](https://pi.dev) en modo no interactivo (`pi -p --mode json`), con el perfil agente. El proyecto es un mini paquete Python (un inventario) con **3 bugs repartidos en 2 archivos** y 4 tests en rojo. Se pide arreglarlo sin tocar los tests. Para corregirlo: tests visibles, 6 pruebas ocultas (detectan arreglos hechos a medida de los tests), que no se modifique `tests/` y que no queden archivos basura.
+
+| Modelo | Tests | Ocultas | Tests intactos | Archivos basura | Tiempo | Llamadas a herramientas |
+|---|---|---|---|---|---|---|
+| **Bonsai 2.5 27B** | ✅ | ✅ | ✅ | 0 | **47 s** | 11 |
+| **Gemma-4-12B** | ✅ | ✅ | ✅ | 0 | 49 s | 10 |
+| **Qwen3.6-35B-A3B** | ✅ | ✅ | ✅ | 0 | 55 s | 13 |
+| Qwen3.5-4B | ✅ | ✅ | ✅ | 4 | 423 s | 149 |
+| Qwen3.5-9B | ❌ rompió el código | ❌ | ✅ | 5 | 836 s | 316 |
+
+- **Bonsai, Gemma y el 35B** siguen el ciclo eficiente (ejecutar los tests, leer, editar y verificar) y aplican exactamente los 3 arreglos mínimos.
+- **Los Qwen3.5 pequeños no sirven como agentes.** Hacen llamadas a herramientas mal formadas (el contenido acaba dentro de `path`), reescriben archivos enteros, dejan copias (`store_new.py`, `store_backup.py`…) y, por DRY, meten espacios dentro del código (`self._ stock`, `- > None`). El 9B terminó con el código peor que al principio.
+
+Configuración de Pi para usar tu servidor (`~/.pi/agent/models.json`), con `contextWindow` igual al contexto del perfil y `maxTokens` alto para no cortar el razonamiento:
+
+```json
+{
+  "providers": {
+    "local": {
+      "baseUrl": "http://127.0.0.1:8080/v1",
+      "api": "openai-completions",
+      "apiKey": "local",
+      "models": [
+        { "id": "Gemma-4-12B",     "reasoning": true, "contextWindow": 262144, "maxTokens": 32768 },
+        { "id": "Bonsai-2.5-27B",  "reasoning": true, "contextWindow": 262144, "maxTokens": 32768 },
+        { "id": "Qwen3.6-35B-A3B", "reasoning": true, "contextWindow": 262144, "maxTokens": 32768 }
+      ]
+    }
+  }
+}
+```
+
+Pi no envía parámetros de muestreo propios, así que se respetan los del servidor (temperatura, `top_k`, DRY…).
+
+## Lab de pruebas
+
+Todas las pruebas de esta página (bench, razonamiento, código, visión y agente) están automatizadas en [`lab/`](lab/README.md) para repetirlas con modelos nuevos:
+
+```bash
+python lab/run.py -m Gemma-4-12B          # las 5 pruebas con un modelo
+python lab/run.py --report                # último resultado de cada modelo y prueba
+```
+
+Para añadir un modelo basta con crear sus scripts y añadir una entrada en `lab/models.json`.
 
 ## Descargas
 

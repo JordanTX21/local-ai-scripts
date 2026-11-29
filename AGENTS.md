@@ -69,6 +69,13 @@ Every model has two profiles, which must be kept in sync in three places:
    `lib/keepawake.ps1`, which blocks system sleep (not display-off) while any `llama-server` is running.
    On Linux, `common.sh` wraps `llama-server` in `systemd-inhibit` when it is available.
 
+## Test lab
+
+`lab/` automates every benchmark used to tune this repo: bench (speed, VRAM, spill), reasoning, code (44 hidden
+tests), vision (synthetic image, JSON answer) and agent (Pi fixing a buggy repo). Before changing a model's
+settings, or when adding a model, run `python lab/run.py -m <Model>` and compare it with `python lab/run.py --report`.
+To add a model, add an entry to `lab/models.json`. See `lab/README.md`.
+
 ## Running
 
 ```cmd
