@@ -122,10 +122,66 @@ class Qwen3TTS:
 
 
 class Zonos3:
-    """Servidor C++/ggml de ZONOS3-Mini (servers/ggml). --model = carpeta del repo clonado."""
+    """Servidor C++/ggml de ZONOS3-Mini (servers/ggml), compilado en voice/src/ZONOS3-Mini/servers/ggml/build-cuda.
+
+    --model = carpeta con gguf/ (voice/models/tts/zonos3-mini). Clonacion en modo "embedding" (spk-encoder.gguf);
+    el modo "reference" (por defecto del checkpoint) necesita zac-encoder.gguf + ssl-teacher.gguf (5.5 GB).
+    Pide cada frase en streaming (PCM float32 a 44.1 kHz) y guarda el tiempo hasta el primer audio (ttfa_s).
+    """
+
+    BUILD = VOICE / "src" / "ZONOS3-Mini" / "servers" / "ggml" / "build-cuda"
+    CUDA_BIN = Path(os.environ.get("CUDA_PATH", r"C:\Program Files\NVIDIA GPU Computing Toolkit\CUDA\v13.2")) / "bin" / "x64"
+    URL = "http://127.0.0.1:1919"
 
     def __init__(self, args, ref_text):
-        raise NotImplementedError("pendiente: adaptador del servidor ggml de ZONOS3-Mini")
+        import atexit
+        import base64
+        import subprocess
+        import urllib.request
+        self.urllib = urllib.request
+        env = dict(os.environ)
+        env["PATH"] = os.pathsep.join([str(self.BUILD / "bin" / "Release"), str(self.CUDA_BIN), env["PATH"]])
+        cmd = [str(self.BUILD / "Release" / "zonos3-server.exe"), "gguf/backbone-ptq.gguf", "--gpu",
+               "--port", "1919", "--batch", str(args.zonos_batch)]
+        OUTPUTS.mkdir(parents=True, exist_ok=True)
+        self.log = open(OUTPUTS / "zonos3-server.log", "w", encoding="utf-8")
+        self.proc = subprocess.Popen(cmd, cwd=str(VOICE / "models" / "tts" / "zonos3-mini"), env=env,
+                                     stdout=self.log, stderr=subprocess.STDOUT)
+        atexit.register(self.proc.kill)
+        for _ in range(120):
+            try:
+                self.urllib.urlopen(self.URL + "/v2/capabilities", timeout=2).read()
+                break
+            except Exception:
+                if self.proc.poll() is not None:
+                    raise RuntimeError(f"zonos3-server salio con codigo {self.proc.returncode}; ver {self.log.name}")
+                time.sleep(0.5)
+        # La voz se registra una vez (POST /v2/speakers, cache de la sesion). Mandarla en base64 en cada peticion
+        # anade ~2.6 s fijos antes del primer audio (se vuelve a codificar).
+        self.headers = {"Content-Type": "application/json", "X-TTS-Session-ID": "bench-tts"}
+        body = json.dumps({"label": "ref_01", "speaker_audio_name": REF_WAV.name,
+                           "speaker_audio_base64": base64.b64encode(REF_WAV.read_bytes()).decode()}).encode()
+        req = self.urllib.Request(self.URL + "/v2/speakers", data=body, headers=self.headers)
+        self.speaker_id = json.loads(self.urllib.urlopen(req, timeout=120).read())["id"]
+        self.last_ttfa = None
+
+    def generate(self, text, seed):
+        import numpy as np
+        body = json.dumps({"text": text, "stream": True, "seed": seed, "speaker_mode": "embedding",
+                           "speaker_embedding_id": self.speaker_id}).encode()
+        req = self.urllib.Request(self.URL + "/v2/generate", data=body, headers=self.headers)
+        t = time.perf_counter()
+        chunks, self.last_ttfa = [], None
+        with self.urllib.urlopen(req, timeout=300) as resp:
+            while True:
+                c = resp.read1(65536) if hasattr(resp, "read1") else resp.read(65536)
+                if not c:
+                    break
+                if self.last_ttfa is None:
+                    self.last_ttfa = time.perf_counter() - t
+                chunks.append(c)
+        raw = b"".join(chunks)
+        return np.frombuffer(raw[: len(raw) // 4 * 4], dtype=np.float32), 44100
 
 
 ENGINES = {"chatterbox": Chatterbox, "qwen3-tts": Qwen3TTS, "zonos3": Zonos3}
@@ -163,8 +219,11 @@ def run(args):
         audio, sr = engine.generate(text, args.seed)
         secs = time.perf_counter() - t
         dur = write_wav(out_dir / f"{sid}.wav", audio, sr)
-        rows.append({"id": sid, "secs": round(secs, 3), "audio_s": round(dur, 2), "rtf": round(secs / dur, 3) if dur else None})
-        print(f"  {sid}  {secs:6.2f} s  -> {dur:5.1f} s de audio  RTF {secs / dur if dur else float('nan'):.2f}")
+        ttfa = getattr(engine, "last_ttfa", None)
+        rows.append({"id": sid, "secs": round(secs, 3), "audio_s": round(dur, 2), "rtf": round(secs / dur, 3) if dur else None,
+                     **({"ttfa_s": round(ttfa, 3)} if ttfa is not None else {})})
+        print(f"  {sid}  {secs:6.2f} s  -> {dur:5.1f} s de audio  RTF {secs / dur if dur else float('nan'):.2f}"
+              + (f"  primer audio {ttfa:.3f} s" if ttfa is not None else ""))
     peak = mon.stop()
 
     result = {
@@ -230,6 +289,7 @@ def main():
     ap.add_argument("--exaggeration", type=float, default=None, help="chatterbox (por defecto 0.5)")
     ap.add_argument("--cfg-weight", type=float, default=None, help="chatterbox (por defecto 0.5)")
     ap.add_argument("--attn", default=None, help="qwen3-tts: sdpa (por defecto) | eager | flash_attention_2")
+    ap.add_argument("--zonos-batch", type=int, default=None, help="zonos3: slots del servidor (por defecto 1; el servidor usa 8)")
     ap.add_argument("--only", nargs="*")
     ap.add_argument("--report", action="store_true")
     ap.add_argument("--intelligibility", action="store_true", help="transcribe con Whisper los audios de los resultados")
@@ -245,6 +305,8 @@ def main():
         args.cfg_weight = 0.5 if args.cfg_weight is None else args.cfg_weight
     if args.engine == "qwen3-tts":
         args.attn = args.attn or "sdpa"
+    if args.engine == "zonos3":
+        args.zonos_batch = args.zonos_batch or 1
     run(args)
 
 

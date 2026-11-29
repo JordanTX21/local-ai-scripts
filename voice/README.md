@@ -105,4 +105,29 @@ Genera las 6 frases de `tts/sentences.json` clonando `voice/refs/ref_01.wav`. Mi
 | Qwen3-TTS 0.6B Base (sdpa) | 2.05 | 4.9 s | 3.6 GB | 0.9 % |
 
 - Qwen3-TTS 0.6B tarda lo mismo que 1.7B: el límite es el coste fijo de cada paso de generación, no el cálculo en la GPU. Una primera medición mientras se compilaba ZONOS (CPU al 100 %) dio RTF 3.7 y se descartó.
-- La inteligibilidad no los distingue (el único fallo es el mismo en todos: "a la primera" → "la primera"). El acento y la naturalidad hay que juzgarlos escuchando. Con 1120 ms el WER es mejor que en modo offline (8.8 %). Para saber cuándo el usuario terminó de hablar sigue haciendo falta un VAD.
+- La inteligibilidad no los distingue (el único fallo es el mismo en todos: "a la primera" → "la primera"). El acento y la naturalidad hay que juzgarlos escuchando.
+- **ZONOS3-Mini** (servidor ggml, modo `embedding`, después de desactivar Smart App Control): RTF 0.06, primer audio en streaming 30-70 ms, 2.2 GB, carga 1.2 s, inteligibilidad 0.0 %. Hay que registrar la voz una vez con `POST /v2/speakers` y generar con `speaker_embedding_id`. Si se manda `speaker_audio_base64` en cada petición, se vuelve a codificar y añade ~2.6 s fijos. Para ejecutarlo hacen falta en el PATH `build-cuda\bin\Release` (DLL de ggml) y `CUDA\v13.2\bin\x64`.
+- Valoración de escucha (usuario peruano): Qwen3-TTS suena lo más natural, sin diferencia apreciable entre 0.6B y 1.7B. Chatterbox suena más robótico, y es-mx-latam dio acento argentino en `tts_02`.
+
+## LLM + voz a la vez (`bench_coexist.py`)
+
+```powershell
+..\voice\envs\qwen3-tts\Scripts\python.exe voice\bench_coexist.py --ctx 131072 65536 32768 --tts zonos3
+..\voice\envs\qwen3-tts\Scripts\python.exe voice\bench_coexist.py --ctx 65536 --no-mmproj --tts zonos3
+```
+
+Arranca Gemma-4-12B con los argumentos del perfil fast (KV f16, draft MTP) y el `-c` indicado, mide el LLM solo y luego con Whisper turbo int8 y el TTS cargados al lado. Mide la VRAM (NVML), la "Shared Usage" del adaptador NVIDIA (el desborde), los tok/s del LLM (mediana de 3) y la velocidad de STT y TTS. El venv `qwen3-tts` tiene también faster-whisper para esto.
+
+Resultados con Whisper turbo int8 + ZONOS3-Mini (2026-11-29):
+
+| Gemma-4-12B (KV f16) | VRAM con todo | Compartida: base → con todo | Whisper RTF | Primer audio de ZONOS (tts_01) |
+|---|---|---|---|---|
+| 131k, visión en GPU (perfil fast actual) | 12.2 GB | 398 → 618 MiB (**desborda**) | 0.055 | 0.85 s |
+| 65k, visión en GPU | 12.2 GB | 346 → 552-608 MiB (**desborda**) | 0.048 | 0.05 s |
+| **32k, visión en GPU** | **11.7 GB** | 338 → 360 MiB (cabe) | 0.048 | 0.05 s |
+| 131k sin visión | 12.2 GB | 398 → 746 MiB (**desborda**) | 0.054 | 0.04 s |
+| **65k sin visión** | **12.0 GB** | 346 → 424 MiB (justo) | 0.047 | 0.05 s |
+
+- Los tok/s del LLM varían mucho entre repeticiones (72-100 con la misma configuración, por la aceptación del draft MTP). Con la voz cargada pero en reposo no hay una pérdida medible.
+- La visión (mmproj BF16) ocupa unos 330 MiB.
+- Con **Qwen3-TTS 0.6B** en lugar de ZONOS (32k sin visión) desborda (204 → 484 MiB) y tarda 5 s en una frase de 2 s. No sirve para conversar, pero sí para narrar con tu voz clonada sin el LLM cargado. Con 1120 ms el WER es mejor que en modo offline (8.8 %). Para saber cuándo el usuario terminó de hablar sigue haciendo falta un VAD.

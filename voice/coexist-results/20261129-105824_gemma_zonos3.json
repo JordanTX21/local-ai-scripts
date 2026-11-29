@@ -1,0 +1,137 @@
+[
+  {
+    "ctx": 131072,
+    "mmproj": true,
+    "tts": [
+      {
+        "id": "tts_01",
+        "secs": 1.007,
+        "rtf": 0.431,
+        "ttfa_s": 0.845
+      },
+      {
+        "id": "tts_02",
+        "secs": 0.42,
+        "rtf": 0.063,
+        "ttfa_s": 0.068
+      },
+      {
+        "id": "tts_03",
+        "secs": 0.339,
+        "rtf": 0.073,
+        "ttfa_s": 0.052
+      }
+    ],
+    "tts_model": "C:\\local-ai\\voice\\models\\tts\\zonos3-mini",
+    "base_vram_mib": 175,
+    "base_shared_mib": 822,
+    "llm_vram_mib": 10232,
+    "llm_shared_mib": 398,
+    "llm_alone_tps": 92.5,
+    "llm_alone_runs": [
+      72.0,
+      93.4,
+      92.5
+    ],
+    "all_vram_mib": 12195,
+    "all_shared_mib": 618,
+    "llm_with_voice_tps": 90.6,
+    "llm_with_voice_runs": [
+      90.6,
+      92.1,
+      74.3
+    ],
+    "stt_rtf_mean": 0.0554,
+    "after_voice_shared_mib": 618
+  },
+  {
+    "ctx": 65536,
+    "mmproj": true,
+    "tts": [
+      {
+        "id": "tts_01",
+        "secs": 0.21,
+        "rtf": 0.09,
+        "ttfa_s": 0.047
+      },
+      {
+        "id": "tts_02",
+        "secs": 0.427,
+        "rtf": 0.064,
+        "ttfa_s": 0.068
+      },
+      {
+        "id": "tts_03",
+        "secs": 0.311,
+        "rtf": 0.067,
+        "ttfa_s": 0.048
+      }
+    ],
+    "tts_model": "C:\\local-ai\\voice\\models\\tts\\zonos3-mini",
+    "base_vram_mib": 286,
+    "base_shared_mib": 833,
+    "llm_vram_mib": 9188,
+    "llm_shared_mib": 346,
+    "llm_alone_tps": 94.2,
+    "llm_alone_runs": [
+      78.0,
+      94.2,
+      94.7
+    ],
+    "all_vram_mib": 12181,
+    "all_shared_mib": 552,
+    "llm_with_voice_tps": 81.2,
+    "llm_with_voice_runs": [
+      78.8,
+      81.2,
+      81.6
+    ],
+    "stt_rtf_mean": 0.0481,
+    "after_voice_shared_mib": 608
+  },
+  {
+    "ctx": 32768,
+    "mmproj": true,
+    "tts": [
+      {
+        "id": "tts_01",
+        "secs": 0.21,
+        "rtf": 0.09,
+        "ttfa_s": 0.048
+      },
+      {
+        "id": "tts_02",
+        "secs": 0.423,
+        "rtf": 0.063,
+        "ttfa_s": 0.068
+      },
+      {
+        "id": "tts_03",
+        "secs": 0.294,
+        "rtf": 0.063,
+        "ttfa_s": 0.032
+      }
+    ],
+    "tts_model": "C:\\local-ai\\voice\\models\\tts\\zonos3-mini",
+    "base_vram_mib": 238,
+    "base_shared_mib": 833,
+    "llm_vram_mib": 8564,
+    "llm_shared_mib": 338,
+    "llm_alone_tps": 81.4,
+    "llm_alone_runs": [
+      81.4,
+      84.2,
+      77.3
+    ],
+    "all_vram_mib": 11741,
+    "all_shared_mib": 360,
+    "llm_with_voice_tps": 85.8,
+    "llm_with_voice_runs": [
+      95.8,
+      81.8,
+      85.8
+    ],
+    "stt_rtf_mean": 0.0477,
+    "after_voice_shared_mib": 360
+  }
+]
