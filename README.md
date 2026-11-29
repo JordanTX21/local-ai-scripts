@@ -63,6 +63,7 @@ Todos los scripts aceptan los mismos argumentos:
 | `--PORT=8080` | `8080` | Puerto |
 | `--HOST=127.0.0.1` | `127.0.0.1` | `0.0.0.0` para acceder desde la red local |
 | `--FAST` | — | Perfil de chat (solo en los scripts por modelo) |
+| `--VOICE` | — | Perfil de voz: deja VRAM para STT + TTS (de momento solo Gemma-4-12B; ver `voice/README.md`) |
 
 ### Router (varios modelos, se cargan bajo demanda)
 
@@ -104,6 +105,7 @@ Cada modelo tiene dos perfiles. En el router se llaman `[Modelo]` y `[Modelo-fas
 | `Qwen3.6-35B-A3B-fast` | 32 768 | f16 | MTP, `n-cpu-moe 26`, budget 16k | ~60-64 | 11.5 GB |
 | `Gemma-4-12B` | 262 144 | q8_0 | draft MTP | ~88 | 10.9 GB |
 | `Gemma-4-12B-fast` | 131 072 | f16 | draft MTP | ~99-104 | 10.0 GB |
+| `Gemma-4-12B-voice` | 32 768 | f16 | draft MTP, visión en GPU | ~80-95 | 8.3 GB (11.7 GB con Whisper turbo int8 + ZONOS3-Mini) |
 | `Bonsai-2.5-27B` | 262 144 | q4_0 | `effort medium` | ~43-47 | 10.7 GB |
 | `Bonsai-2.5-27B-fast` | 65 536 | q8_0 | MTP, `effort medium` | ~70 | 10.0 GB |
 | `Inkling-2-Mini` | 131 072 | q8_0 | expertos del bucle en GPU (`-ot`), sin draft | ~33 | 11.3 GB |

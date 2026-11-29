@@ -133,4 +133,5 @@ Resultados con Whisper turbo int8 + ZONOS3-Mini (2026-11-29):
 - Los tok/s del LLM varían mucho entre repeticiones (72-100 con la misma configuración, por la aceptación del draft MTP). Con la voz cargada pero en reposo no hay una pérdida medible.
 - La visión (mmproj BF16) ocupa unos 330 MiB.
 - **KV q8_0 con visión** (`--kv q8_0`): 131k desborda (398 → 660 MiB), 98k desborda (410 → 552 MiB), **65k cabe justo** (11.8 GB, 346 → 424 MiB). Con la voz cargada da el mismo contexto que f16 sin visión, pero conserva la visión.
+- **Elección (2026-11-29): perfil `Gemma-4-12B-voice`** (`llm\windows\Gemma\Gemma-4-12B.bat --VOICE`, preset `[Gemma-4-12B-voice]`): 32k f16 con visión en GPU, junto a Whisper turbo int8 y ZONOS3-Mini con la voz `Rodrigo` a -18 LUFS.
 - Con **Qwen3-TTS 0.6B** en lugar de ZONOS (32k sin visión) desborda (204 → 484 MiB) y tarda 5 s en una frase de 2 s. No sirve para conversar, pero sí para narrar con tu voz clonada sin el LLM cargado. Con 1120 ms el WER es mejor que en modo offline (8.8 %). Para saber cuándo el usuario terminó de hablar sigue haciendo falta un VAD.

@@ -1,11 +1,17 @@
 @echo off
 setlocal
 :: Gemma-4-12B QAT UD-Q4_K_XL + draft MTP + vision.
-:: Uso: Gemma-4-12B.bat [--PORT=8080] [--HOST=127.0.0.1] [--FAST]
+:: Uso: Gemma-4-12B.bat [--PORT=8080] [--HOST=127.0.0.1] [--FAST | --VOICE]
+:: --VOICE = 32k f16 con vision en GPU: deja ~3 GB para Whisper turbo int8 + ZONOS3-Mini (voice\README.md).
 call "%~dp0..\lib\common.bat" %*
 
 set "MODEL_DIR=%MODELS_FOLDER%\Gemma\Gemma4-12B"
-if "%FAST%"=="1" (
+if "%VOICE%"=="1" (
+    set "CTX=32768"
+    set "KV=f16"
+    set "MMPROJ_DEV="
+    set "ALIAS=Gemma-4-12B-voice"
+) else if "%FAST%"=="1" (
     set "CTX=131072"
     set "KV=f16"
     set "MMPROJ_DEV="
