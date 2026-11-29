@@ -1,0 +1,27 @@
+{
+  "model": "Inkling-2-Mini",
+  "profile": "agent",
+  "started": "2026-11-28T21:17:16",
+  "host": "JordanTX21",
+  "results": [
+    {
+      "ok": true,
+      "score": "3/3",
+      "metrics": {
+        "seconds": 95.22595191001892,
+        "finish": "stop",
+        "gen_tokens": 3115,
+        "tok_s": 33.44700445663612,
+        "reasoning_chars": 5286,
+        "content_chars": 1872,
+        "max_12gram_repeats": 1,
+        "checks": {
+          "286": true,
+          "1/8": true,
+          "11:00 y 160 km": true
+        }
+      },
+      "test": "reasoning"
+    }
+  ]
+}

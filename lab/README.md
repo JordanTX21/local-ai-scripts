@@ -30,7 +30,7 @@ El runner arranca y detiene el servidor por su cuenta (mata su árbol de proceso
 | Prueba | Qué mide | Cómo se corrige | Aprobado |
 |---|---|---|---|
 | `bench` | Velocidad, MTP, VRAM y desbordamiento a memoria compartida | `timings` del servidor, `nvidia-smi` y, en Windows, el contador *GPU Adapter Memory → Shared Usage* | Genera y no desborda (memoria compartida < 1 000 MiB) |
-| `reasoning` | Razonamiento: conteo modular, probabilidad y cruce de trenes | Respuestas 286, 1/8 y 11:00 a 160 km en el resumen final; detecta bucles | 3/3 y termina solo |
+| `reasoning` | Razonamiento: conteo modular, probabilidad y cruce de trenes | Respuestas 286, 1/8 y 11:00 a 160 km en el resumen final (acepta LaTeX: `\frac18`, `11{:}00`); detecta bucles | 3/3 y termina solo |
 | `code` | Escribir un evaluador de expresiones sin `eval` (precedencia, `^` por la derecha, `-2^2 = -4`, errores) | El código se ejecuta contra 44 pruebas ocultas (`code/hidden_tests.py`) en un subproceso | ≥ 41/44 (los 3 casos de `2^-1` son ambiguos en el enunciado) |
 | `vision` | Leer una imagen: OCR, tabla con cálculo, contar figuras y comparar barras | JSON final con 7 datos | 7/7 |
 | `agent` | Agente con herramientas (Pi): arreglar 3 bugs en un repo con tests | Tests visibles, pruebas ocultas, no tocar `tests/` y no dejar archivos basura | 4/4 |
@@ -76,6 +76,7 @@ def run(lab):
 | Gemma-4-12B | ~88 tok/s | ✅ 3/3 · 36 s | ✅ 41/44 · 101 s | ✅ 7/7 · 17 s | ✅ 4/4 · 49 s |
 | Bonsai-2.5-27B | ~47 tok/s | ✅ 3/3 · 80 s | ✅ 44/44 · 267 s | ✅ 7/7 · 35 s | ✅ 4/4 · 47 s |
 | Qwen3.6-35B-A3B | ~55 tok/s | ✅ 3/3 · 141 s | ✅ 41/44 · 214 s | ✅ 7/7 · 40 s | ✅ 4/4 · 55 s |
+| Inkling-2-Mini | ~33 tok/s | ✅ 3/3 · 86 s | ✅ 44/44 · 603 s | ✅ 7/7 · 34 s | ✅ 4/4 · 49 s |
 | Qwen3.5-9B | ~67 tok/s | ✅ 3/3 · 221 s | ❌ | ✅ 7/7 · 37 s | ❌ rompió el código |
 | Qwen3.5-4B | ~76 tok/s | ✅ 3/3 · 202 s | ❌ no compila | ✅ 7/7 · 140 s | ⚠️ 3/4: arregla, pero deja 4 archivos basura |
 

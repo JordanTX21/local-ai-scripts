@@ -21,8 +21,8 @@ def run(lab):
     tail = content[-max(1200, len(content) // 3):]
     checks = {
         "286": bool(re.search(r"\b286\b", tail)),
-        "1/8": bool(re.search(r"1\s*/\s*8|\\d?frac\{1\}\{8\}|0[.,]125|12[.,]5\s*%", tail)),
-        "11:00 y 160 km": bool(re.search(r"11[:h]00", tail)) and bool(re.search(r"\b160\b", tail)),
+        "1/8": bool(re.search(r"1\s*/\s*8|\\[dt]?frac\s*(?:\{\s*1\s*\}\s*\{\s*8\s*\}|18(?!\d))|0[.,]125|12[.,]5\s*%", tail)),
+        "11:00 y 160 km": bool(re.search(r"11\s*(?:[:h]|\{:\})\s*00", tail)) and bool(re.search(r"\b160\b", tail)),
     }
     ok_count = sum(checks.values())
     metrics = gen_metrics(data, secs)

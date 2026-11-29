@@ -1,0 +1,28 @@
+{
+  "model": "Inkling-2-Mini",
+  "profile": "fast",
+  "started": "2026-11-28T21:18:58",
+  "host": "JordanTX21",
+  "results": [
+    {
+      "ok": true,
+      "score": "3/3",
+      "metrics": {
+        "seconds": 88.85330033302307,
+        "finish": "stop",
+        "gen_tokens": 2809,
+        "tok_s": 32.378774841355245,
+        "reasoning_chars": 4880,
+        "content_chars": 1889,
+        "max_12gram_repeats": 1,
+        "checks": {
+          "286": true,
+          "1/8": true,
+          "11:00 y 160 km": true
+        },
+        "rescored": "comprobador corregido: acepta \frac18 y 11{:}00 (LaTeX)"
+      },
+      "test": "reasoning"
+    }
+  ]
+}

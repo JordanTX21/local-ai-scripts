@@ -20,10 +20,11 @@ llama.cpp/
 │   ├── Qwen/Qwen3.5-9B/                 # Qwen3.5-9B-UD-Q6_K_XL.gguf + mmproj-BF16.gguf
 │   ├── Qwen/Qwen3.5-4B/                 # Qwen3.5-4B-UD-Q8_K_XL.gguf + mmproj-BF16.gguf
 │   ├── Gemma/Gemma4-12B/                # gemma-4-12B-it-qat-UD-Q4_K_XL.gguf + mmproj-BF16.gguf + MTP/mtp-gemma-4-12B-it-Q4_0.gguf
-│   └── Prism/Ternary-Bonsai-2.5-27B/    # Ternary-Bonsai-2.5-27B-PTQ1_0-mtp.gguf + mmproj-Q8_0.gguf
+│   ├── Prism/Ternary-Bonsai-2.5-27B/    # Ternary-Bonsai-2.5-27B-PTQ1_0-mtp.gguf + mmproj-Q8_0.gguf
+│   └── Inkling/Inkling-2-Mini/          # Inkling-2-Mini-UD-IQ4_XS.gguf + mmproj-F16.gguf
 └── scripts/
     ├── .env                             # rutas (copiar de .env.example)
-    ├── presets.ini                      # router: Qwen y Gemma (build oficial)
+    ├── presets.ini                      # router: Qwen, Gemma e Inkling (build oficial)
     ├── presets-prism.ini                # router: Bonsai (fork PrismML)
     ├── windows/
     │   ├── lib/common.bat               # argumentos y .env compartidos
@@ -31,6 +32,7 @@ llama.cpp/
     │   ├── llama-server-prism.bat       # router con presets-prism.ini
     │   ├── Qwen/Qwen3.6-35B.bat  Qwen3.5-9B.bat  Qwen3.5-4B.bat
     │   ├── Gemma/Gemma-4-12B.bat
+    │   ├── Inkling/Inkling-2-Mini.bat
     │   └── Prism/Bonsai-2.5-27B.bat
     ├── linux/                           # mismos scripts en .sh (+ llama-build.sh, openwebui-docker.sh)
     └── lab/                             # bateria de pruebas automatizada (ver lab/README.md)
@@ -59,7 +61,7 @@ Todos los scripts aceptan los mismos argumentos:
 ### Router (varios modelos, se cargan bajo demanda)
 
 ```cmd
-windows\llama-server.bat              :: Qwen + Gemma (presets.ini)
+windows\llama-server.bat              :: Qwen + Gemma + Inkling (presets.ini)
 windows\llama-server-prism.bat        :: Bonsai (presets-prism.ini)
 ```
 
@@ -102,6 +104,8 @@ Cada modelo tiene dos perfiles. En el router se llaman `[Modelo]` y `[Modelo-fas
 | `Gemma-4-12B-fast` | 131 072 | f16 | draft MTP | ~99-104 | 10.0 GB |
 | `Bonsai-2.5-27B` | 262 144 | q4_0 | `effort medium` | ~43-47 | 10.7 GB |
 | `Bonsai-2.5-27B-fast` | 65 536 | q8_0 | MTP, `effort medium` | ~70 | 10.0 GB |
+| `Inkling-2-Mini` | 131 072 | q8_0 | expertos del bucle en GPU (`-ot`), sin draft | ~33 | 11.3 GB |
+| `Inkling-2-Mini-fast` | 65 536 | q8_0 | expertos del bucle en GPU (`-ot`), sin draft | ~33 | 10.6 GB |
 
 Velocidad de generación con un prompt corto y ~1 500 tokens de respuesta. Varía en cada ejecución según cuántos tokens acepte el draft MTP.
 
@@ -134,6 +138,25 @@ Solo penaliza secuencias repetidas de más de 8 tokens dentro de los últimos 40
 - **`--reasoning-effort medium`** en los dos perfiles. La plantilla usa `xhigh` por defecto, y con él entró en bucle de razonamiento en una tarea de código (32k tokens sin respuesta). Bonsai solo admite `xhigh` o `medium`; según su README, `low` se comporta casi igual que `xhigh`.
 - **Sin DRY:** con DRY generó código que no compilaba.
 
+### Inkling 2 Mini (Thinking Machines)
+
+MoE de 26B (3.4B activos) con visión y hasta 1M de contexto. Es un *looped transformer*: las capas 6-17 se ejecutan **3 veces por token** con los mismos pesos. Fuente: [video](https://www.youtube.com/watch?v=kGhnIXsJ7UE) (Q4_K_XL, 262k, KV q8, expertos en CPU, sin DSpark: 10.9 tok/s).
+
+- **Archivos de `Mainline_Support/`** de `unsloth/Inkling-2-Mini-GGUF`, renombrados de `.gguf_file` a `.gguf`. Los de la raíz usan el formato del fork de Unsloth. Necesitan el build oficial b12611 o posterior: con uno anterior el modelo carga, pero responde basura.
+- **UD-IQ4_XS en lugar de UD-Q4_K_XL:** casi la misma calidad (KLD 0.0109 frente a 0.0107), 1.9 GB menos y un 8 % más rápida (34.3 frente a 31.7 tok/s). La Q4_K_XL solo cambia los expertos de las capas 20-23 a Q8, y esas capas van en CPU.
+- **Expertos del bucle en GPU con `-ot`, no `n-cpu-moe`:** `-ot "blk\.([0-5]|1[89]|2[0-3])\.ffn_.*_exps\.=CPU"` manda a CPU solo los expertos de las capas sin bucle. Con `--cpu-moe` o `n-cpu-moe`, el *op-offload* reserva un compute buffer de **6.8 GB** para copiar a la GPU los expertos del bucle, que no puede liberar entre pasadas. Con `--no-op-offload` el prompt se procesa 10 veces más lento. Medido con IQ4_XS y 8k:
+
+  | Config | VRAM | Generación | Prompt (7k tokens) |
+  |---|---|---|---|
+  | `--cpu-moe` | 8.6 GB | 14.7 tok/s | 331 tok/s |
+  | `--cpu-moe --no-op-offload` | 2.0 GB | 14.6 tok/s | 32 tok/s |
+  | `-ncmoe 8 --no-op-offload` | 11.0 GB | 34.8 tok/s | 125 tok/s |
+  | **expertos del bucle en GPU (`-ot`)** | **9.0 GB** | **34.4 tok/s** | **483 tok/s** |
+
+- **Contexto:** solo 8 de las 48 pasadas de capa usan atención global (el resto es ventana de 1024), así que el KV ocupa 32 KB por token en f16. Pero el compute buffer crece con el contexto: 262k en q4_0 desborda (1 GB compartido) y solo cabe con `-ub 256`, lo que baja el prompt de 476 a 318 tok/s. Se eligió **131k q8_0** (11.3 GB) para el agente y **65k q8_0 con visión en GPU** (10.6 GB) para `fast`. 32k en f16 cabe, pero 65k en f16 no.
+- **Sin DSpark:** el build oficial tiene `draft-dspark` y el drafter de `Mainline_Support` carga bien, pero genera más lento: 32.1 tok/s con `n-max 2`, 31.1 con 3 y 22.2 con 5, frente a 34.3 sin draft (aceptación del 27-47 % con `temp 1.0`).
+- **Sampling** recomendado por Unsloth: `temp 1.0, top-p 1.0, top-k 0, min-p 0`. `reasoning_effort` se deja en el valor por defecto de la plantilla (`high`, 0.9).
+
 ### Otras
 
 - **Flash Attention en CUDA** solo tiene kernels para pares K/V iguales (`q4_0/q4_0`, `q8_0/q8_0`, `f16/f16`): no mezcles tipos de K y V.
@@ -161,8 +184,9 @@ Misma tarea en todos los modelos, con el perfil agente: un evaluador de expresio
 | Qwen3.6-35B-A3B | presupuesto 8k | ❌ 6/44: recursión infinita `parse_power` ↔ `parse_factor` (182 s) |
 | **Qwen3.6-35B-A3B** | **presupuesto 16k (config actual)** | ✅ **41/44** (214 s). Falla `2^-1`: no admite el menos unario dentro del exponente |
 | **Gemma-4-12B** | **por defecto (config actual)** | ✅ **41/44** en solo **101 s** (8 755 tokens, 87 tok/s). Los mismos 3 fallos de `2^-1` que el 35B |
+| **Inkling-2-Mini** | **por defecto (config actual)** | ✅ **44/44**, pero lento: **603 s** (18 848 tokens, 31 tok/s). En `fast`, también 44/44 (818 s, 25 226 tokens). No entró en bucle |
 
-**Conclusión:** para código funcionan Gemma-4-12B (el más rápido, sin ajustes), Bonsai (`medium`, el único con 44/44) y Qwen3.6-35B (presupuesto 16k). El caso `2^-1` que fallan Gemma y el 35B era ambiguo en el enunciado. Los modelos grandes necesitan un freno al razonamiento: sin él sobrepiensan hasta agotar los tokens. DRY sí evita los bucles en los Qwen pequeños (sin él entran en bucle), pero no los convierte en buenos programadores para tareas con reglas sutiles, y un presupuesto de razonamiento tampoco. Es una sola ejecución por configuración y los modelos son probabilísticos, así que tómalo como indicativo.
+**Conclusión:** para código funcionan Gemma-4-12B (el más rápido, sin ajustes), Bonsai (`medium`, 44/44), Inkling 2 Mini (44/44, pero piensa mucho y es el más lento) y Qwen3.6-35B (presupuesto 16k). El caso `2^-1` que fallan Gemma y el 35B era ambiguo en el enunciado. Los modelos grandes necesitan un freno al razonamiento: sin él sobrepiensan hasta agotar los tokens. DRY sí evita los bucles en los Qwen pequeños (sin él entran en bucle), pero no los convierte en buenos programadores para tareas con reglas sutiles, y un presupuesto de razonamiento tampoco. Es una sola ejecución por configuración y los modelos son probabilísticos, así que tómalo como indicativo.
 
 ## Pruebas de razonamiento
 
@@ -172,13 +196,14 @@ Misma pregunta en todos los modelos, con el perfil agente y razonamiento activad
 |---|---|---|---|---|---|
 | **Gemma-4-12B** | por defecto | ✅ ✅ ✅ | **3 758** | **36 s** | 106 |
 | Bonsai 2.5 27B | `effort medium` | ✅ ✅ ✅ | 3 611 | 80 s | 46 |
+| Inkling-2-Mini | por defecto | ✅ ✅ ✅ | **2 818** | 86 s | 33 |
 | Qwen3.6-35B-A3B | presupuesto 16k (no llegó a activarse) | ✅ ✅ ✅ | 8 204 | 141 s | 60 |
 | Qwen3.5-4B | DRY | ✅ ✅ ✅ | 15 491 | 202 s | 77 |
 | Qwen3.5-9B | DRY | ✅ ✅ ✅ | 14 941 | 221 s | 68 |
 
 Ninguno entró en bucle (ninguna frase de 12 palabras se repite más de 2 veces) y todos terminaron solos (`stop`).
 
-**Conclusión:** en razonamiento todos aciertan, y la diferencia está en la eficiencia. Gemma y Bonsai razonan de forma directa (~3 600-3 800 tokens). Los Qwen3.5 pequeños piensan 4 veces más, titubean y se corrigen sobre la marcha (el 4B se equivocó al plantear la ecuación de los trenes y el 9B se trabó con una resta), aunque al final llegan. Con razonamiento activado, Gemma es la opción más rápida para preguntas de este tipo.
+**Conclusión:** en razonamiento todos aciertan, y la diferencia está en la eficiencia. Inkling es el que menos tokens usa (2 818), pero genera a 33 tok/s. Gemma y Bonsai razonan de forma directa (~3 600-3 800 tokens). Inkling responde en LaTeX (`\frac18`, `11{:}00`), y el lab lo acepta. Los Qwen3.5 pequeños piensan 4 veces más, titubean y se corrigen sobre la marcha (el 4B se equivocó al plantear la ecuación de los trenes y el 9B se trabó con una resta), aunque al final llegan. Con razonamiento activado, Gemma es la opción más rápida para preguntas de este tipo.
 
 ## Pruebas de visión
 
@@ -190,6 +215,8 @@ Imagen sintética (generada con Chrome headless) con contenido conocido: una fac
 | | agente (visión en CPU) | ✅ 7/7 | 17.1 s | 0.7 s |
 | Bonsai 2.5 27B | fast | ✅ 7/7 | 12.4 s | 3.1 s |
 | | agente | ✅ 7/7 | 35.3 s | 14.7 s |
+| Inkling-2-Mini | fast | ✅ 7/7 | 36.7 s | 2.0 s |
+| | agente | ✅ 7/7 | 33.6 s | 4.3 s |
 | Qwen3.6-35B-A3B | fast | ✅ 7/7 | 16.6 s | 5.6 s |
 | | agente | ✅ 7/7 | 39.5 s | 15.8 s |
 | Qwen3.5-9B | fast | ✅ 7/7 | 23.1 s | 1.8 s |
@@ -209,10 +236,11 @@ Tarea de agente con herramientas usando [Pi](https://pi.dev) en modo no interact
 | **Bonsai 2.5 27B** | ✅ | ✅ | ✅ | 0 | **47 s** | 11 |
 | **Gemma-4-12B** | ✅ | ✅ | ✅ | 0 | 49 s | 10 |
 | **Qwen3.6-35B-A3B** | ✅ | ✅ | ✅ | 0 | 55 s | 13 |
+| **Inkling-2-Mini** | ✅ | ✅ | ✅ | 0 | 49 s | **6** |
 | Qwen3.5-4B | ✅ | ✅ | ✅ | 4 | 423 s | 149 |
 | Qwen3.5-9B | ❌ rompió el código | ❌ | ✅ | 5 | 836 s | 316 |
 
-- **Bonsai, Gemma y el 35B** siguen el ciclo eficiente (ejecutar los tests, leer, editar y verificar) y aplican exactamente los 3 arreglos mínimos.
+- **Bonsai, Gemma, el 35B e Inkling** siguen el ciclo eficiente (ejecutar los tests, leer, editar y verificar) y aplican exactamente los 3 arreglos mínimos. Inkling lo hace con menos llamadas que nadie (6; 5 en `fast`).
 - **Los Qwen3.5 pequeños no sirven como agentes.** Hacen llamadas a herramientas mal formadas (el contenido acaba dentro de `path`), reescriben archivos enteros, dejan copias (`store_new.py`, `store_backup.py`…) y, por DRY, meten espacios dentro del código (`self._ stock`, `- > None`). El 9B terminó con el código peor que al principio.
 
 Configuración de Pi para usar tu servidor (`~/.pi/agent/models.json`), con `contextWindow` igual al contexto del perfil y `maxTokens` alto para no cortar el razonamiento:
@@ -227,7 +255,8 @@ Configuración de Pi para usar tu servidor (`~/.pi/agent/models.json`), con `con
       "models": [
         { "id": "Gemma-4-12B",     "reasoning": true, "contextWindow": 262144, "maxTokens": 32768 },
         { "id": "Bonsai-2.5-27B",  "reasoning": true, "contextWindow": 262144, "maxTokens": 32768 },
-        { "id": "Qwen3.6-35B-A3B", "reasoning": true, "contextWindow": 262144, "maxTokens": 32768 }
+        { "id": "Qwen3.6-35B-A3B", "reasoning": true, "contextWindow": 262144, "maxTokens": 32768 },
+        { "id": "Inkling-2-Mini",  "reasoning": true, "contextWindow": 131072, "maxTokens": 32768 }
       ]
     }
   }
@@ -255,6 +284,8 @@ hf download unsloth/Qwen3.5-4B-MTP-GGUF Qwen3.5-4B-UD-Q8_K_XL.gguf mmproj-BF16.g
 hf download unsloth/gemma-4-12B-it-qat-GGUF gemma-4-12B-it-qat-UD-Q4_K_XL.gguf mmproj-BF16.gguf MTP/mtp-gemma-4-12B-it-Q4_0.gguf --local-dir models/Gemma/Gemma4-12B
 hf download prism-ml/Ternary-Bonsai-2.5-27B-GGUF Ternary-Bonsai-2.5-27B-PTQ1_0-mtp.gguf Ternary-Bonsai-2.5-27B-mmproj-Q8_0.gguf --local-dir models/Prism/Ternary-Bonsai-2.5-27B
 hf download unsloth/Qwen3.6-35B-A3B-MTP-GGUF Qwen3.6-35B-A3B-MXFP4_MOE.gguf mmproj-BF16.gguf --local-dir models/Qwen/Qwen3.6-35B-A3B
+hf download unsloth/Inkling-2-Mini-GGUF Mainline_Support/Inkling-2-Mini-UD-IQ4_XS.gguf_file mmproj-F16.gguf --local-dir models/Inkling/Inkling-2-Mini
+mv models/Inkling/Inkling-2-Mini/Mainline_Support/Inkling-2-Mini-UD-IQ4_XS.gguf_file models/Inkling/Inkling-2-Mini/Inkling-2-Mini-UD-IQ4_XS.gguf
 ```
 
 Fork PrismML para Windows: descarga `llama-prism-<tag>-bin-win-cuda-13.3-x64.zip` y `cudart-llama-bin-win-cuda-13.3-x64.zip` de sus [releases](https://github.com/PrismML-Eng/llama.cpp/releases) y extrae los dos en la misma carpeta de `bin/`.

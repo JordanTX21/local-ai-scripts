@@ -1,0 +1,109 @@
+{
+  "model": "Inkling-2-Mini",
+  "profile": "agent",
+  "started": "2026-11-28T20:44:42",
+  "host": "JordanTX21",
+  "results": [
+    {
+      "ok": true,
+      "score": "33.0 tok/s",
+      "metrics": {
+        "seconds": 38.4154167175293,
+        "gen_tokens": 1229,
+        "tok_s": 33.002200505030416,
+        "prompt_tok_s": 36.55329054382989,
+        "draft_accepted": null,
+        "draft_total": null,
+        "vram_used_mib": 11255,
+        "vram_total_mib": 12288,
+        "gpu_dedicated_mib": 11260,
+        "gpu_shared_mib": 478,
+        "spill": false
+      },
+      "test": "bench"
+    },
+    {
+      "ok": true,
+      "score": "3/3",
+      "metrics": {
+        "seconds": 85.85529351234436,
+        "finish": "stop",
+        "gen_tokens": 2818,
+        "tok_s": 33.161504082455444,
+        "reasoning_chars": 4891,
+        "content_chars": 1715,
+        "max_12gram_repeats": 1,
+        "checks": {
+          "286": true,
+          "1/8": true,
+          "11:00 y 160 km": true
+        },
+        "rescored": "comprobador corregido: acepta \frac18 y 11{:}00 (LaTeX)"
+      },
+      "test": "reasoning"
+    },
+    {
+      "ok": true,
+      "score": "44/44",
+      "metrics": {
+        "seconds": 602.842072725296,
+        "finish": "stop",
+        "gen_tokens": 18848,
+        "tok_s": 31.313914905733025,
+        "reasoning_chars": 41564,
+        "content_chars": 12151,
+        "max_12gram_repeats": 4,
+        "hidden_output_tail": "OCULTAS: 44/44 correctas",
+        "own_tests": "FAILED (failures=2, errors=1)"
+      },
+      "test": "code"
+    },
+    {
+      "ok": true,
+      "score": "7/7",
+      "metrics": {
+        "seconds": 33.55343723297119,
+        "finish": "stop",
+        "gen_tokens": 956,
+        "tok_s": 32.664371564169855,
+        "reasoning_chars": 2189,
+        "content_chars": 338,
+        "max_12gram_repeats": 1,
+        "prompt_tokens": 568,
+        "seconds_to_first_token": 4.316689232971193,
+        "answer": {
+          "factura": "4827",
+          "total": 302.65,
+          "circulos_rojos": 4,
+          "cuadrados_azules": 3,
+          "triangulos_verdes": 2,
+          "mes_max": "Abr",
+          "mes_min": "Mar"
+        },
+        "wrong": []
+      },
+      "test": "vision"
+    },
+    {
+      "ok": true,
+      "score": "4/4",
+      "metrics": {
+        "seconds": 49.311747550964355,
+        "timed_out": false,
+        "visible_tests": "OK",
+        "hidden_tests": "OK",
+        "tests_modified": [],
+        "files_changed": [
+          "inventory/report.py",
+          "inventory/store.py"
+        ],
+        "junk_files": [],
+        "tool_calls": 6,
+        "tools": {
+          "bash": 6
+        }
+      },
+      "test": "agent"
+    }
+  ]
+}
