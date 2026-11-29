@@ -152,6 +152,45 @@ Cada turno se guarda en `voice/outputs/agent/turns.jsonl`, con las latencias des
 - Whisper tarda 0.5-0.8 s en el agente, frente a 0.25-0.3 s con la GPU libre: comparte la GPU con Gemma y ZONOS.
 - A esto se suma la latencia de los auriculares Bluetooth (no medida; el driver MME no la informa).
 
+## Narrar con tu voz clonada (`narrate/narrate.py`)
+
+```cmd
+voice\narrate\narrate.bat --file C:\ruta\texto.md
+voice\narrate\narrate.bat --clipboard
+voice\narrate\narrate.bat --text "Hola, esto es una prueba."
+voice\narrate\narrate.bat --ask "Cuéntame en dos párrafos la historia del ceviche"
+:: opciones: --no-play, --title nombre, --batch 4, --model Qwen/Qwen3-TTS-12Hz-1.7B-Base, --ref otra.wav --ref-text "..."
+```
+
+Qwen3-TTS 0.6B Base (venv `qwen3-tts`) clona `voice/refs/ref_01.wav`. El narrador:
+
+1. Limpia el markdown (títulos, viñetas, enlaces, tablas, bloques de código; el código en línea se lee). Cada título, viñeta y párrafo lleva su pausa (0.6 s; 0.25 s entre fragmentos).
+2. Trocea en fragmentos de hasta 220 caracteres, respetando frases. Si el texto da para menos fragmentos que el lote, lo trocea más fino para generarlos en paralelo.
+3. Genera **en lotes de 4**. Lo eligió el usuario porque no oyó diferencia con 1.7B.
+4. Reproduce por los auriculares HAYLOU desde que termina el primer lote. Ajusta el volumen de cada fragmento hacia -20 dB RMS, porque la referencia está grabada baja.
+5. Guarda `voice/outputs/narrations/<fecha>_<título>.mp3` y `.wav`, normalizados con ffmpeg `loudnorm` a -16 LUFS, y el `.txt` de lo narrado.
+
+Con `--ask`, Gemma-4-12B (`--FAST`, con razonamiento) escribe un texto pensado para leerse en voz alta, se cierra y después se carga Qwen. En lote 4 no caben en la GPU a la vez. Si ya hay un llama-server en `--llm-port` (8090), se usa y no se cierra. Antes de cargar Qwen se mira la VRAM libre y se baja el lote si no cabe.
+
+**Rendimiento del lote** (Qwen3-TTS 0.6B, frases de prueba, RTX 3060). El límite es el coste fijo de cada paso de generación, así que generar varias frases a la vez sale casi gratis:
+
+| Lote | RTF | VRAM |
+|---|---|---|
+| 1 | 1.96 | 3.7 GB |
+| 2 | 1.48 | 5.3 GB |
+| **4** | **0.67** | **8.1 GB** |
+| 8 | 0.65 | 12.3 GB (llena la GPU) |
+
+Pruebas del 2026-11-29:
+
+| Prueba | Resultado |
+|---|---|
+| Markdown de 697 caracteres | 46 s de audio en 37 s. -16.2 LUFS, picos de -1.9 dB. Inteligibilidad (WER de Whisper) 1.6 %. |
+| `--ask` (ceviche) | Gemma escribió en 11 s y se cerró. 60 s de audio en 35 s (RTF 0.58). |
+| Texto corto de 89 caracteres | Suena a los 6 s; antes del troceo fino, 10.5 s. |
+
+Nota: desde Git Bash, las comillas de `--ask "..."` se rompen al pasar por `cmd`. Lánzalo desde cmd o PowerShell.
+
 ## LLM + voz a la vez (`bench_coexist.py`)
 
 ```powershell
