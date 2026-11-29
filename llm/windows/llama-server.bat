@@ -5,7 +5,7 @@ setlocal
 call "%~dp0lib\common.bat" %*
 
 "%LLAMA_PATH%\llama-server.exe" ^
-    --models-preset "%SCRIPT_DIR%presets.ini" ^
+    --models-preset "%SCRIPT_DIR%llm\presets.ini" ^
     --models-max 1 ^
     --host %HOST_ARG% ^
     --port %PORT_ARG%

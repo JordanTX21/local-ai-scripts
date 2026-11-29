@@ -9,9 +9,9 @@
 :: Deja definidas: PORT_ARG, HOST_ARG, FAST, SCRIPT_DIR, LLAMA_PATH,
 ::                 LLAMA_PRISM_PATH, MODELS_FOLDER
 
-:: Carpeta scripts\ (este archivo esta en scripts\windows\lib\).
+:: Carpeta scripts\ (este archivo esta en scripts\llm\windows\lib\).
 :: Se calcula ANTES de parsear: "shift" tambien desplaza %0.
-for %%i in ("%~dp0..\..") do set "SCRIPT_DIR=%%~fi\"
+for %%i in ("%~dp0..\..\..") do set "SCRIPT_DIR=%%~fi\"
 
 set "PORT_ARG=8080"
 set "HOST_ARG=127.0.0.1"
@@ -47,10 +47,10 @@ if exist "%SCRIPT_DIR%.env" (
     )
 )
 
-if "%LLAMA_PATH%"=="" set "LLAMA_PATH=..\bin\llama.cpp-v1.1.0-dev"
-if "%LLAMA_PRISM_PATH%"=="" set "LLAMA_PRISM_PATH=..\bin\llama-prism-b12232-f702476"
-if "%MODELS_FOLDER%"=="" set "MODELS_FOLDER=..\models"
+if "%LLAMA_PATH%"=="" set "LLAMA_PATH=..\llm\bin\llama.cpp-v1.1.0-dev"
+if "%LLAMA_PRISM_PATH%"=="" set "LLAMA_PRISM_PATH=..\llm\bin\llama-prism-b12232-f702476"
+if "%MODELS_FOLDER%"=="" set "MODELS_FOLDER=..\llm\models"
 
 :: Impedir la suspension de Windows mientras llama-server este abierto
-start "" /b powershell -NoProfile -WindowStyle Hidden -ExecutionPolicy Bypass -File "%SCRIPT_DIR%windows\lib\keepawake.ps1"
+start "" /b powershell -NoProfile -WindowStyle Hidden -ExecutionPolicy Bypass -File "%SCRIPT_DIR%lib\keepawake.ps1"
 exit /b 0

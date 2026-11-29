@@ -2,7 +2,8 @@
 
 ## Project Overview
 
-Launch scripts and INI presets for running local LLMs with `llama-server`, tuned for an
+Launch scripts and INI presets for running local LLMs with `llama-server` (and, in progress, local STT/TTS under
+`voice/`), tuned for an
 RTX 3060 12 GB + Ryzen 5 7600X (6c/12t) + 32 GB RAM. The monitors are connected to the
 motherboard (iGPU), so the full 12 GB of VRAM is available to models.
 
@@ -16,22 +17,28 @@ Two llama.cpp builds are used:
 ## Layout
 
 ```
-scripts/
-├── .env / .env.example          # LLAMA_PATH, LLAMA_PRISM_PATH, MODELS_FOLDER (relative to scripts/)
-├── presets.ini                  # router presets, official build
-├── presets-prism.ini            # router presets, PrismML fork
-├── windows/
-│   ├── lib/common.bat           # shared arg parsing (--PORT, --HOST, --FAST) + .env loading
-│   ├── llama-server.bat         # router: presets.ini
-│   ├── llama-server-prism.bat   # router: presets-prism.ini
-│   ├── Qwen/  Gemma/  Inkling/  Prism/    # one script per model
-└── linux/                       # same structure in bash (lib/common.sh)
+local-ai/                        # root (was C:\llama.cpp)
+├── llm/bin/, llm/models/        # llama.cpp builds and GGUF models
+├── voice/                       # STT/TTS: envs/ (one uv venv per engine), bin/, models/{stt,tts,hf-cache}, refs/
+└── scripts/                     # this repo; every script cd's here, so all relative paths start from scripts/
+    ├── .env / .env.example      # LLAMA_PATH, LLAMA_PRISM_PATH, MODELS_FOLDER (relative to scripts/)
+    ├── lib/keepawake.ps1        # shared: blocks Windows sleep while a server runs
+    ├── llm/
+    │   ├── presets.ini          # router presets, official build (model paths ../llm/models/...)
+    │   ├── presets-prism.ini    # router presets, PrismML fork
+    │   ├── windows/
+    │   │   ├── lib/common.bat   # shared arg parsing (--PORT, --HOST, --FAST) + .env loading
+    │   │   ├── llama-server.bat # router: llm/presets.ini
+    │   │   ├── llama-server-prism.bat
+    │   │   └── Qwen/  Gemma/  Inkling/  Prism/    # one script per model
+    │   └── linux/               # same structure in bash (lib/common.sh)
+    └── lab/                     # test lab
 ```
 
 ## Profiles
 
 Every model has two profiles, which must be kept in sync in three places:
-`presets*.ini`, `windows/<Family>/<Model>.bat` and `linux/<Family>/<Model>.sh`.
+`llm/presets*.ini`, `llm/windows/<Family>/<Model>.bat` and `llm/linux/<Family>/<Model>.sh`.
 
 - `[Model]` (default script run): agent/coding. Longest context that fits in dedicated VRAM, KV `q8_0`
   (`q4_0` where needed to reach 262k), `--mmproj-device none` (vision on CPU).
@@ -62,7 +69,7 @@ Every model has two profiles, which must be kept in sync in three places:
    Inkling `temp 1.0 top-p 1.0 top-k 0 min-p 0`.
 6. `.bat` files use CRLF and `.sh` files use LF (enforced by `.gitattributes`).
 7. In `cmd`, `=` is an argument separator (`--PORT=8080` arrives as `--PORT` `8080`), and `shift` also
-   shifts `%0`. `windows/lib/common.bat` handles both; don't reimplement argument parsing in individual scripts.
+   shifts `%0`. `llm/windows/lib/common.bat` handles both; don't reimplement argument parsing in individual scripts.
 8. **Sleep:** Windows suspends after 15 min idle, even while `llama-server` is generating. `common.bat` starts
    `lib/keepawake.ps1`, which blocks system sleep (not display-off) while any `llama-server` is running.
    On Linux, `common.sh` wraps `llama-server` in `systemd-inhibit` when it is available.
@@ -89,6 +96,6 @@ To add a model, add an entry to `lab/models.json`. See `lab/README.md`.
 ## Running
 
 ```cmd
-windows\llama-server.bat [--PORT=8080] [--HOST=127.0.0.1]
-windows\Gemma\Gemma-4-12B.bat [--FAST] [--PORT=8080] [--HOST=0.0.0.0]
+llm\windows\llama-server.bat [--PORT=8080] [--HOST=127.0.0.1]
+llm\windows\Gemma\Gemma-4-12B.bat [--FAST] [--PORT=8080] [--HOST=0.0.0.0]
 ```

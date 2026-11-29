@@ -1,5 +1,5 @@
 {
-  "_comment": "Registro de modelos del lab. script = ruta sin extension relativa a windows/ o linux/ (se elige .bat o .sh segun el sistema). alias = nombre que sirve llama-server (-a); el perfil fast usa alias + '-fast'. ctx_* = contexto de cada perfil (Pi lo usa como contextWindow).",
+  "_comment": "Registro de modelos del lab. script = ruta sin extension relativa a llm/windows/ o llm/linux/ (se elige .bat o .sh segun el sistema). alias = nombre que sirve llama-server (-a); el perfil fast usa alias + '-fast'. ctx_* = contexto de cada perfil (Pi lo usa como contextWindow).",
   "models": {
     "Gemma-4-12B":     { "script": "Gemma/Gemma-4-12B",      "alias": "Gemma-4-12B",     "ctx_agent": 262144, "ctx_fast": 131072 },
     "Qwen3.6-35B-A3B": { "script": "Qwen/Qwen3.6-35B",       "alias": "Qwen3.6-35B-A3B", "ctx_agent": 262144, "ctx_fast": 32768 },

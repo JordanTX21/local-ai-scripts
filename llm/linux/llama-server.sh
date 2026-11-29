@@ -4,7 +4,7 @@
 source "$(dirname "${BASH_SOURCE[0]}")/lib/common.sh" "$@"
 
 "${INHIBIT[@]}" "$LLAMA_PATH/llama-server" \
-    --models-preset "$SCRIPT_DIR/presets.ini" \
+    --models-preset "$SCRIPT_DIR/llm/presets.ini" \
     --models-max 1 \
     --host "$HOST_ARG" \
     --port "$PORT_ARG"

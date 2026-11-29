@@ -1,6 +1,6 @@
 # Lab de pruebas de modelos
 
-Batería de pruebas reproducible para comparar los modelos locales. Es la misma que se usó para elegir la configuración de este repo. El runner levanta cada modelo con **sus propios scripts** (`windows/*.bat` o `linux/*.sh`), ejecuta las pruebas, las corrige automáticamente y guarda un JSON por ejecución.
+Batería de pruebas reproducible para comparar los modelos locales. Es la misma que se usó para elegir la configuración de este repo. El runner levanta cada modelo con **sus propios scripts** (`llm/windows/*.bat` o `llm/linux/*.sh`), ejecuta las pruebas, las corrige automáticamente y guarda un JSON por ejecución.
 
 Solo necesita Python 3.9+ (biblioteca estándar). La prueba `agent` necesita además [Pi](https://pi.dev) y `git`.
 
@@ -46,12 +46,12 @@ Cada prueba vive en `tests/<nombre>/`: `test.py` con la lógica y la corrección
 
 ## Añadir un modelo nuevo
 
-1. Crea sus scripts como los demás (`windows/<Familia>/<Modelo>.bat` y `linux/<Familia>/<Modelo>.sh`), con `--FAST` y el alias `-a`.
+1. Crea sus scripts como los demás (`llm/windows/<Familia>/<Modelo>.bat` y `llm/linux/<Familia>/<Modelo>.sh`), con `--FAST` y el alias `-a`.
 2. Añade una entrada en `lab/models.json`:
    ```json
    "Mi-Modelo-8B": { "script": "MiFamilia/Mi-Modelo-8B", "alias": "Mi-Modelo-8B", "ctx_agent": 131072, "ctx_fast": 32768 }
    ```
-   - `script`: ruta sin extensión relativa a `windows/` o `linux/`.
+   - `script`: ruta sin extensión relativa a `llm/windows/` o `llm/linux/`.
    - `alias`: el nombre que sirve llama-server (`-a`). El perfil fast usa `alias-fast`.
    - `ctx_agent` / `ctx_fast`: contexto de cada perfil (Pi lo usa para saber cuándo compactar).
 3. Ejecuta primero `python lab/run.py -m Mi-Modelo-8B -t bench -p both` para comprobar que cabe en la VRAM sin desbordar. Después, el resto de pruebas.

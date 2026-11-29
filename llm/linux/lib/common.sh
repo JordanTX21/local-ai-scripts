@@ -22,8 +22,8 @@ for arg in "$@"; do
     esac
 done
 
-# Carpeta scripts/ (este archivo esta en scripts/linux/lib/)
-SCRIPT_DIR="$(cd "$(dirname "${BASH_SOURCE[0]}")/../.." && pwd)"
+# Carpeta scripts/ (este archivo esta en scripts/llm/linux/lib/)
+SCRIPT_DIR="$(cd "$(dirname "${BASH_SOURCE[0]}")/../../.." && pwd)"
 cd "$SCRIPT_DIR" || exit 1
 
 # Cargar .env (las rutas con \ de Windows se convierten a /)
@@ -36,9 +36,9 @@ if [ -f "$SCRIPT_DIR/.env" ]; then
     done < "$SCRIPT_DIR/.env"
 fi
 
-LLAMA_PATH="${LLAMA_PATH:-../bin/llama.cpp-v1.1.0-dev}"
-LLAMA_PRISM_PATH="${LLAMA_PRISM_PATH:-../bin/llama-prism-b12232-f702476}"
-MODELS_FOLDER="${MODELS_FOLDER:-../models}"
+LLAMA_PATH="${LLAMA_PATH:-../llm/bin/llama.cpp-v1.1.0-dev}"
+LLAMA_PRISM_PATH="${LLAMA_PRISM_PATH:-../llm/bin/llama-prism-b12232-f702476}"
+MODELS_FOLDER="${MODELS_FOLDER:-../llm/models}"
 
 # Impedir la suspension mientras llama-server este abierto (si hay systemd)
 INHIBIT=()

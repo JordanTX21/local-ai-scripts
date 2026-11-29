@@ -1,7 +1,7 @@
 #!/usr/bin/env python3
 """Lab de pruebas para los modelos locales de llama-server.
 
-Levanta cada modelo con su script (windows/*.bat o linux/*.sh), ejecuta las
+Levanta cada modelo con su script (llm/windows/*.bat o llm/linux/*.sh), ejecuta las
 pruebas de lab/tests/, las corrige automaticamente y guarda un JSON por
 ejecucion en lab/results/.
 
@@ -49,11 +49,11 @@ class Server:
 
     def start(self, timeout: int = 300) -> None:
         if IS_WINDOWS:
-            script = SCRIPTS / "windows" / (self.model["script"].replace("/", "\\") + ".bat")
+            script = SCRIPTS / "llm" / "windows" / (self.model["script"].replace("/", "\\") + ".bat")
             cmd = ["cmd", "/c", str(script), f"--PORT={self.port}"] + (["--FAST"] if self.fast else [])
             kwargs = {"creationflags": subprocess.CREATE_NEW_PROCESS_GROUP}
         else:
-            script = SCRIPTS / "linux" / (self.model["script"] + ".sh")
+            script = SCRIPTS / "llm" / "linux" / (self.model["script"] + ".sh")
             cmd = ["bash", str(script), f"--PORT={self.port}"] + (["--FAST"] if self.fast else [])
             kwargs = {"start_new_session": True}
         if not script.exists():

@@ -1,6 +1,6 @@
-# Llama.cpp Scripts
+# Scripts de IA local
 
-Scripts y presets para ejecutar modelos locales con `llama-server`, ajustados para:
+Scripts y presets para ejecutar en local LLMs (con `llama-server`) y, próximamente, STT y TTS, ajustados para:
 
 | Componente | Modelo |
 |---|---|
@@ -11,39 +11,47 @@ Scripts y presets para ejecutar modelos locales con `llama-server`, ajustados pa
 ## Estructura
 
 ```
-llama.cpp/
-├── bin/
-│   ├── llama.cpp-v1.1.0-dev/            # llama.cpp oficial (compilado), para Qwen y Gemma
-│   └── llama-prism-b12232-f702476/      # fork PrismML (release oficial), para Bonsai PTQ1_0
-├── models/
-│   ├── Qwen/Qwen3.6-35B-A3B/            # Qwen3.6-35B-A3B-MXFP4_MOE.gguf + mmproj-BF16.gguf
-│   ├── Gemma/Gemma4-12B/                # gemma-4-12B-it-qat-UD-Q4_K_XL.gguf + mmproj-BF16.gguf + MTP/mtp-gemma-4-12B-it-Q4_0.gguf
-│   ├── Prism/Ternary-Bonsai-2.5-27B/    # Ternary-Bonsai-2.5-27B-PTQ1_0-mtp.gguf + mmproj-Q8_0.gguf
-│   └── Inkling/Inkling-2-Mini/          # Inkling-2-Mini-UD-IQ4_XS.gguf + mmproj-F16.gguf
-└── scripts/
+local-ai/
+├── llm/
+│   ├── bin/
+│   │   ├── llama.cpp-v1.1.0-dev/        # llama.cpp oficial (compilado), para Qwen, Gemma e Inkling
+│   │   └── llama-prism-b12232-f702476/  # fork PrismML (release oficial), para Bonsai PTQ1_0
+│   └── models/
+│       ├── Qwen/Qwen3.6-35B-A3B/        # Qwen3.6-35B-A3B-MXFP4_MOE.gguf + mmproj-BF16.gguf
+│       ├── Gemma/Gemma4-12B/            # gemma-4-12B-it-qat-UD-Q4_K_XL.gguf + mmproj-BF16.gguf + MTP/mtp-gemma-4-12B-it-Q4_0.gguf
+│       ├── Prism/Ternary-Bonsai-2.5-27B/  # Ternary-Bonsai-2.5-27B-PTQ1_0-mtp.gguf + mmproj-Q8_0.gguf
+│       └── Inkling/Inkling-2-Mini/      # Inkling-2-Mini-UD-IQ4_XS.gguf + mmproj-F16.gguf
+├── voice/                               # STT y TTS (en preparación)
+│   ├── envs/                            # un venv de uv por motor
+│   ├── bin/                             # binarios nativos (whisper.cpp, etc.)
+│   ├── models/{stt,tts,hf-cache}/
+│   └── refs/                            # audios de referencia para clonar voz (fuera de git)
+└── scripts/                             # este repositorio
     ├── .env                             # rutas (copiar de .env.example)
-    ├── presets.ini                      # router: Qwen, Gemma e Inkling (build oficial)
-    ├── presets-prism.ini                # router: Bonsai (fork PrismML)
-    ├── windows/
-    │   ├── lib/common.bat               # argumentos y .env compartidos
-    │   ├── llama-server.bat             # router con presets.ini
-    │   ├── llama-server-prism.bat       # router con presets-prism.ini
-    │   ├── Qwen/Qwen3.6-35B.bat
-    │   ├── Gemma/Gemma-4-12B.bat
-    │   ├── Inkling/Inkling-2-Mini.bat
-    │   └── Prism/Bonsai-2.5-27B.bat
-    ├── linux/                           # mismos scripts en .sh (+ llama-build.sh, openwebui-docker.sh)
+    ├── lib/keepawake.ps1                # bloquea la suspensión de Windows mientras hay un servidor abierto
+    ├── llm/
+    │   ├── presets.ini                  # router: Qwen, Gemma e Inkling (build oficial)
+    │   ├── presets-prism.ini            # router: Bonsai (fork PrismML)
+    │   ├── windows/
+    │   │   ├── lib/common.bat           # argumentos y .env compartidos
+    │   │   ├── llama-server.bat         # router con presets.ini
+    │   │   ├── llama-server-prism.bat   # router con presets-prism.ini
+    │   │   ├── Qwen/Qwen3.6-35B.bat
+    │   │   ├── Gemma/Gemma-4-12B.bat
+    │   │   ├── Inkling/Inkling-2-Mini.bat
+    │   │   └── Prism/Bonsai-2.5-27B.bat
+    │   └── linux/                       # mismos scripts en .sh (+ llama-build.sh, openwebui-docker.sh)
     └── lab/                             # bateria de pruebas automatizada (ver lab/README.md)
 ```
 
 ## Configuración
 
-Copia `.env.example` a `.env` y ajusta las rutas, que son relativas a `scripts/`. En Linux, las `\` se convierten a `/` automáticamente.
+Copia `.env.example` a `.env` y ajusta las rutas, que son relativas a `scripts/`. En Linux, las `\` se convierten a `/` automáticamente. Los scripts trabajan siempre desde `scripts/` (también las rutas `../llm/models/...` de los `presets*.ini`).
 
 ```env
-LLAMA_PATH="..\bin\llama.cpp-v1.1.0-dev"
-LLAMA_PRISM_PATH="..\bin\llama-prism-b12232-f702476"
-MODELS_FOLDER="..\models"
+LLAMA_PATH="..\llm\bin\llama.cpp-v1.1.0-dev"
+LLAMA_PRISM_PATH="..\llm\bin\llama-prism-b12232-f702476"
+MODELS_FOLDER="..\llm\models"
 ```
 
 ## Uso
@@ -59,8 +67,8 @@ Todos los scripts aceptan los mismos argumentos:
 ### Router (varios modelos, se cargan bajo demanda)
 
 ```cmd
-windows\llama-server.bat              :: Qwen + Gemma + Inkling (presets.ini)
-windows\llama-server-prism.bat        :: Bonsai (presets-prism.ini)
+llm\windows\llama-server.bat              :: Qwen + Gemma + Inkling (presets.ini)
+llm\windows\llama-server-prism.bat        :: Bonsai (presets-prism.ini)
 ```
 
 El cliente elige el perfil con el campo `model` (`Gemma-4-12B`, `Gemma-4-12B-fast`, ...). Solo se carga un modelo a la vez (`--models-max 1`).
@@ -68,13 +76,13 @@ El cliente elige el perfil con el campo `model` (`Gemma-4-12B`, `Gemma-4-12B-fas
 ### Un solo modelo
 
 ```cmd
-windows\Gemma\Gemma-4-12B.bat               :: perfil agente
-windows\Gemma\Gemma-4-12B.bat --FAST        :: perfil chat
-windows\Prism\Bonsai-2.5-27B.bat --PORT=1234 --HOST=0.0.0.0
+llm\windows\Gemma\Gemma-4-12B.bat               :: perfil agente
+llm\windows\Gemma\Gemma-4-12B.bat --FAST        :: perfil chat
+llm\windows\Prism\Bonsai-2.5-27B.bat --PORT=1234 --HOST=0.0.0.0
 ```
 
 ```bash
-./linux/Gemma/Gemma-4-12B.sh --FAST
+./llm/linux/Gemma/Gemma-4-12B.sh --FAST
 ```
 
 ## Perfiles
@@ -141,7 +149,7 @@ MoE de 26B (3.4B activos) con visión y hasta 1M de contexto. Es un *looped tran
 - **Qwen3.6-35B-A3B:** `n-cpu-moe` deja en CPU los expertos de las primeras N capas. Valores medidos: 32 en el perfil agente (con 30 la VRAM se llena sin ganar velocidad) y 26 en `fast` (con 24 desborda).
 - `--fit off` en todos: los valores se fijan a mano según las mediciones.
 - **Qwen3.6-35B: `--reasoning-budget 16384`** con un mensaje de cierre ("Ya razone suficiente. Ahora escribo la respuesta final."). Sin límite sobrepiensa: en la tarea de código agotó 32k tokens sin escribir nada. Con 8k entregó código roto; con 16k, 41/44. Puede recortar razonamientos útiles en problemas muy difíciles.
-- **Suspensión:** Windows suspende el PC a los 15 min sin actividad aunque `llama-server` esté generando, y una sesión larga se queda a medias. `windows/lib/common.bat` lanza `keepawake.ps1`, que bloquea la suspensión (la pantalla sí se apaga) mientras haya algún `llama-server` abierto, y se cierra solo después. El plan de energía no se toca. En Linux se usa `systemd-inhibit` si está disponible.
+- **Suspensión:** Windows suspende el PC a los 15 min sin actividad aunque `llama-server` esté generando, y una sesión larga se queda a medias. `llm/windows/lib/common.bat` lanza `lib/keepawake.ps1`, que bloquea la suspensión (la pantalla sí se apaga) mientras haya algún `llama-server` abierto, y se cierra solo después. El plan de energía no se toca. En Linux se usa `systemd-inhibit` si está disponible.
 
 ## Modelos retirados
 
