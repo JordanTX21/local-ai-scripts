@@ -74,6 +74,18 @@ llm\windows\llama-server-prism.bat        :: Bonsai (presets-prism.ini)
 
 El cliente elige el perfil con el campo `model` (`Gemma-4-12B`, `Gemma-4-12B-fast`, ...). Solo se carga un modelo a la vez (`--models-max 1`).
 
+#### Clientes: OpenCode Desktop y Hermes Agent Desktop
+
+Los dos apuntan al router en `http://127.0.0.1:8080/v1`, y el ID de cada modelo es el nombre del perfil.
+
+- **OpenCode** (`~/.config/opencode/opencode.json`, proveedor `llama.cpp` con `@ai-sdk/openai-compatible`): los 9 perfiles, con
+  `limit.context` igual al `ctx-size` de cada uno. Desde la CLI: `opencode run -m llama.cpp/Gemma-4-12B-fast "..."`.
+  OpenCode no tiene STT ni TTS.
+- **Hermes** (`%LOCALAPPDATA%\hermes\config.yaml`, `custom_providers` → `llama-local`, `model.provider: custom:llama-local`,
+  por defecto `Gemma-4-12B-fast`). **Hermes rechaza modelos de menos de 64k** (`MINIMUM_CONTEXT_LENGTH`), así que solo
+  se listan los perfiles agente, `Gemma-4-12B-fast` (131k) e `Inkling-2-Mini-fast` (65k). Se cambia con `/model custom:llama-local:<perfil>`.
+  Su system prompt con herramientas ocupa ~17.7k tokens. STT y TTS: ver "Hermes Agent" en `voice/README.md`.
+
 ### Un solo modelo
 
 ```cmd

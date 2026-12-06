@@ -215,3 +215,19 @@ Resultados con Whisper turbo int8 + ZONOS3-Mini (2026-11-29):
 - **KV q8_0 con visión** (`--kv q8_0`): 131k desborda (398 → 660 MiB), 98k desborda (410 → 552 MiB), **65k cabe justo** (11.8 GB, 346 → 424 MiB). Con la voz cargada da el mismo contexto que f16 sin visión, pero conserva la visión.
 - **Elección (2026-11-29): perfil `Gemma-4-12B-voice`** (`llm\windows\Gemma\Gemma-4-12B.bat --VOICE`, preset `[Gemma-4-12B-voice]`): 32k f16 con visión en GPU, junto a Whisper turbo int8 y ZONOS3-Mini con la voz `Rodrigo` a -18 LUFS.
 - Con **Qwen3-TTS 0.6B** en lugar de ZONOS (32k sin visión) desborda (204 → 484 MiB) y tarda 5 s en una frase de 2 s. No sirve para conversar, pero sí para narrar con tu voz clonada sin el LLM cargado. Con 1120 ms el WER es mejor que en modo offline (8.8 %). Para saber cuándo el usuario terminó de hablar sigue haciendo falta un VAD.
+
+## Hermes Agent (`hermes/`)
+
+Hermes Agent Desktop usa el STT y el TTS locales como proveedores `type: command` (`%LOCALAPPDATA%\hermes\config.yaml`,
+`stt.providers.whisper-turbo` y `tts.providers.zonos`). Los dos scripts corren con el venv `voice-agent`.
+
+| Script | Qué hace | Tiempo medido (2026-12-06) |
+|---|---|---|
+| `hermes/stt.py ENTRADA SALIDA.txt --language es` | Whisper large-v3-turbo int8 en la GPU, con `vad_filter`. Carga el modelo en cada nota de voz y lo libera al salir. | 4.8 s para `stt_01` (incluye la carga) |
+| `hermes/tts.py TEXTO.txt SALIDA.{wav,mp3,ogg} --voice Rodrigo` | ZONOS3-Mini (`/v2/generate`, -18 LUFS), quita el markdown y convierte con ffmpeg si no es WAV. | 0.5-0.65 s por frase corta |
+| `hermes/zonos-server.bat [puerto]` | Arranca el servidor de ZONOS en el 1919 (mismos argumentos que el agente de voz). Debe estar abierto para el TTS. | carga ~1 s, 2.2 GB de VRAM |
+
+- No se usa el proveedor `openai` de Hermes contra el `/v1/audio/speech` de ZONOS: Hermes pide `mp3`/`opus` y ZONOS solo entrega `pcm`/`wav` (422).
+- En la prueba de ida y vuelta por el código de Hermes (`text_to_speech_tool` → `.ogg` → `transcribe_audio`), la frase volvió idéntica.
+- **VRAM:** ZONOS (2.2 GB) más Whisper (1.3 GB mientras transcribe) no caben al lado de los perfiles de 131k-262k. Con voz,
+  `Gemma-4-12B-voice` es el perfil medido que cabe, pero tiene 32k y Hermes exige 64k. Falta medir qué perfil de >= 64k cabe con la voz cargada.
