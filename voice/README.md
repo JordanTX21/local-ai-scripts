@@ -223,7 +223,7 @@ Hermes Agent Desktop usa el STT y el TTS locales como proveedores `type: command
 
 | Script | Qué hace | Tiempo medido (2026-12-06) |
 |---|---|---|
-| `hermes/stt.py ENTRADA SALIDA.txt --language es` | Whisper large-v3-turbo int8 en la GPU, con `vad_filter`. Carga el modelo en cada nota de voz y lo libera al salir. | 4.8 s para `stt_01` (incluye la carga) |
+| `hermes/stt.py ENTRADA SALIDA.txt --language es` | Whisper large-v3-turbo int8 en la GPU, con `vad_filter` (si descarta todo, reintenta sin VAD filtrando alucinaciones). Sin voz sale con error y guarda el audio en `voice/outputs/hermes/stt-empty/`. Carga el modelo en cada nota de voz y lo libera al salir. | 4.8 s para `stt_01` (incluye la carga) |
 | `hermes/tts.py TEXTO.txt SALIDA.{wav,mp3,ogg} --voice Rodrigo` | ZONOS3-Mini (`/v2/generate`, -18 LUFS), quita el markdown y convierte con ffmpeg si no es WAV. | 0.5-0.65 s por frase corta |
 | `hermes/zonos-server.bat [puerto]` | Arranca el servidor de ZONOS en el 1919 (mismos argumentos que el agente de voz). Debe estar abierto para el TTS. | carga ~1 s, 2.2 GB de VRAM |
 
