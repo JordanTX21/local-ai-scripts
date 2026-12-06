@@ -1,0 +1,94 @@
+{
+  "model": "Qwen4-35B-A3B",
+  "profile": "agent",
+  "started": "2026-12-06T10:17:01",
+  "host": "JordanTX21",
+  "results": [
+    {
+      "ok": true,
+      "score": "40.1 tok/s",
+      "metrics": {
+        "seconds": 42.546292304992676,
+        "gen_tokens": 1500,
+        "tok_s": 40.10370244925537,
+        "prompt_tok_s": 10.297416591897061,
+        "draft_accepted": 675,
+        "draft_total": 824,
+        "vram_used_mib": 11993,
+        "vram_total_mib": 12288,
+        "gpu_dedicated_mib": 11997,
+        "gpu_shared_mib": 260,
+        "spill": false
+      },
+      "test": "bench"
+    },
+    {
+      "ok": true,
+      "score": "3/3",
+      "metrics": {
+        "seconds": 64.98585891723633,
+        "finish": "stop",
+        "gen_tokens": 2847,
+        "tok_s": 45.1749272867799,
+        "reasoning_chars": 2675,
+        "content_chars": 2934,
+        "max_12gram_repeats": 1,
+        "checks": {
+          "286": true,
+          "1/8": true,
+          "11:00 y 160 km": true
+        }
+      },
+      "test": "reasoning"
+    },
+    {
+      "ok": true,
+      "score": "7/7",
+      "metrics": {
+        "seconds": 31.052936553955078,
+        "finish": "stop",
+        "gen_tokens": 948,
+        "tok_s": 45.40609470618158,
+        "reasoning_chars": 2031,
+        "content_chars": 542,
+        "max_12gram_repeats": 2,
+        "prompt_tokens": 740,
+        "seconds_to_first_token": 10.196705553955077,
+        "answer": {
+          "factura": "4827",
+          "total": 302.65,
+          "circulos_rojos": 4,
+          "cuadrados_azules": 3,
+          "triangulos_verdes": 2,
+          "mes_max": "Abr",
+          "mes_min": "Mar"
+        },
+        "wrong": []
+      },
+      "test": "vision"
+    },
+    {
+      "ok": true,
+      "score": "4/4",
+      "metrics": {
+        "seconds": 35.256885290145874,
+        "timed_out": false,
+        "visible_tests": "OK",
+        "hidden_tests": "OK",
+        "tests_modified": [],
+        "files_changed": [
+          "inventory/report.py",
+          "inventory/store.py"
+        ],
+        "junk_files": [],
+        "tool_calls": 9,
+        "tools": {
+          "bash": 3,
+          "read": 4,
+          "edit": 2
+        }
+      },
+      "test": "agent"
+    }
+  ]
+}

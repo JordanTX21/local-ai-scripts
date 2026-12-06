@@ -78,7 +78,7 @@ def run(lab):
 | Bonsai-2.5-27B | ~47 tok/s | ✅ 3/3 · 80 s | ✅ 44/44 · 267 s | ✅ 7/7 · 35 s | ✅ 4/4 · 47 s |
 | Qwen3.6-35B-A3B | ~55 tok/s | ✅ 3/3 · 141 s | ✅ 41/44 · 214 s | ✅ 7/7 · 40 s | ✅ 4/4 · 55 s |
 | Inkling-2-Mini | ~33 tok/s | ✅ 3/3 · 86 s | ✅ 44/44 · 603 s | ✅ 7/7 · 34 s | ✅ 4/4 · 49 s |
-| Qwen4-35B-A3B (2026-12-06) | ~44 tok/s | ✅ 3/3 · 54 s | ⚠️ 6/44 · 453 s; repetido: 44/44 · 104 s y 44/44 · 394 s | ✅ 7/7 · 32 s | ✅ 4/4 · 67 s (`thinking: high`) |
+| Qwen4-35B-A3B (2026-12-06) | 40 tok/s en frío; ~43-45 en uso | ✅ 3/3 · 65 s | ⚠️ 6/44 · 453 s; repetido: 44/44 · 104 s, 394 s y 383 s | ✅ 7/7 · 31 s | ✅ 4/4 · 35 s (`thinking: high`) |
 | Qwen4-35B-A3B **fast** (2026-12-06, visión en CPU, `n-cpu-moe 26`) | 41 tok/s en frío; ~52 en uso | ✅ 3/3 · 66 s | ✅ 44/44 · 131 s | ✅ 7/7 · 22 s | ✅ 4/4 · 28 s |
 
 Una ejecución por modelo: los modelos son probabilísticos, así que repite una prueba si un resultado sorprende. Los detalles y el análisis de cada prueba están en el [README principal](../README.md).
