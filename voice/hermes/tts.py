@@ -75,6 +75,9 @@ def main():
     ffmpeg = shutil.which("ffmpeg")
     if not ffmpeg:
         sys.exit(f"Hace falta ffmpeg para convertir a {out.suffix}")
+    # El ffmpeg de WinGet es un enlace simbolico (WinGet\Links): Hermes Desktop (app MSIX) no puede ejecutarlo
+    # (WinError 5, acceso denegado). Se usa el .exe real.
+    ffmpeg = str(Path(ffmpeg).resolve())
     with tempfile.TemporaryDirectory() as tmp:
         src = Path(tmp) / "zonos.wav"
         src.write_bytes(wav)

@@ -227,6 +227,7 @@ Hermes Agent Desktop usa el STT y el TTS locales como proveedores `type: command
 | `hermes/tts.py TEXTO.txt SALIDA.{wav,mp3,ogg} --voice Rodrigo` | ZONOS3-Mini (`/v2/generate`, -18 LUFS), quita el markdown y convierte con ffmpeg si no es WAV. | 0.5-0.65 s por frase corta |
 | `hermes/zonos-server.bat [puerto]` | Arranca el servidor de ZONOS en el 1919 (mismos argumentos que el agente de voz). Debe estar abierto para el TTS. | carga ~1 s, 2.2 GB de VRAM |
 
+- **Salida en WAV** (`output_format: wav`, `voice_compatible: false`): Hermes Desktop es una app MSIX y no puede lanzar el `ffmpeg` de WinGet (enlace simbólico en `WinGet\Links`: `WinError 5`, acceso denegado). Si se pide mp3/ogg, `tts.py` usa el `.exe` real.
 - No se usa el proveedor `openai` de Hermes contra el `/v1/audio/speech` de ZONOS: Hermes pide `mp3`/`opus` y ZONOS solo entrega `pcm`/`wav` (422).
 - En la prueba de ida y vuelta por el código de Hermes (`text_to_speech_tool` → `.ogg` → `transcribe_audio`), la frase volvió idéntica.
 - **VRAM:** ZONOS (2.2 GB) más Whisper (1.3 GB mientras transcribe) no caben al lado de los perfiles de 131k-262k. Con voz,
