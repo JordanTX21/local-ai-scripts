@@ -1,0 +1,31 @@
+{
+  "model": "Qwen4-35B-A3B",
+  "profile": "agent",
+  "started": "2026-12-06T01:24:46",
+  "host": "JordanTX21",
+  "results": [
+    {
+      "ok": true,
+      "score": "4/4",
+      "metrics": {
+        "seconds": 67.34254598617554,
+        "timed_out": false,
+        "visible_tests": "OK",
+        "hidden_tests": "OK",
+        "tests_modified": [],
+        "files_changed": [
+          "inventory/report.py",
+          "inventory/store.py"
+        ],
+        "junk_files": [],
+        "tool_calls": 8,
+        "tools": {
+          "bash": 3,
+          "read": 3,
+          "edit": 2
+        }
+      },
+      "test": "agent"
+    }
+  ]
+}

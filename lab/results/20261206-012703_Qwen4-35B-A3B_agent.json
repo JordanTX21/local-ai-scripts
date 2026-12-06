@@ -1,0 +1,24 @@
+{
+  "model": "Qwen4-35B-A3B",
+  "profile": "agent",
+  "started": "2026-12-06T01:27:03",
+  "host": "JordanTX21",
+  "results": [
+    {
+      "ok": true,
+      "score": "44/44",
+      "metrics": {
+        "seconds": 104.18615221977234,
+        "finish": "stop",
+        "gen_tokens": 3922,
+        "tok_s": 42.211198483471456,
+        "reasoning_chars": 2026,
+        "content_chars": 12709,
+        "max_12gram_repeats": 1,
+        "hidden_output_tail": "OCULTAS: 44/44 correctas",
+        "own_tests": "OK"
+      },
+      "test": "code"
+    }
+  ]
+}

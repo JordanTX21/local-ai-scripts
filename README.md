@@ -103,6 +103,8 @@ Cada modelo tiene dos perfiles. En el router se llaman `[Modelo]` y `[Modelo-fas
 |---|---|---|---|---|---|
 | `Qwen3.6-35B-A3B` | 262 144 | q8_0 | MTP, `n-cpu-moe 32`, budget 16k | ~55 | 11.3 GB |
 | `Qwen3.6-35B-A3B-fast` | 32 768 | f16 | MTP, `n-cpu-moe 26`, budget 16k | ~60-64 | 11.5 GB |
+| `Qwen4-35B-A3B` | 262 144 | q4_0 | MTP n-max 1, `n-cpu-moe 32` | ~43 | 12.0 GB |
+| `Qwen4-35B-A3B-fast` | 32 768 | f16 | MTP n-max 1, `n-cpu-moe 30`, visión en GPU | ~41 | 11.3 GB |
 | `Gemma-4-12B` | 262 144 | q8_0 | draft MTP | ~88 | 10.9 GB |
 | `Gemma-4-12B-fast` | 131 072 | f16 | draft MTP | ~99-104 | 10.0 GB |
 | `Gemma-4-12B-voice` | 32 768 | f16 | draft MTP, visión en GPU | ~80-95 | 8.3 GB (11.7 GB con Whisper turbo int8 + ZONOS3-Mini) |
@@ -179,10 +181,11 @@ Misma tarea en todos los modelos, con el perfil agente: un evaluador de expresio
 | Qwen3.6-35B-A3B | sin límite | ❌ Sobrepensamiento: 32k tokens sin código (597 s) |
 | Qwen3.6-35B-A3B | presupuesto 8k | ❌ 6/44: recursión infinita `parse_power` ↔ `parse_factor` (182 s) |
 | **Qwen3.6-35B-A3B** | **presupuesto 16k (config actual)** | ✅ **41/44** (214 s). Falla `2^-1`: no admite el menos unario dentro del exponente |
+| Qwen4-35B-A3B | por defecto, sin presupuesto (config actual) | ⚠️ **3 ejecuciones: 6/44, 44/44, 44/44.** El 6/44 (453 s, 19 986 tokens) fue una gramática circular (`unary` ↔ `power`) con `RecursionError` en todas; los 44/44 tardaron 104 s (3 922 tokens) y 394 s (16 477 tokens) |
 | **Gemma-4-12B** | **por defecto (config actual)** | ✅ **41/44** en solo **101 s** (8 755 tokens, 87 tok/s). Los mismos 3 fallos de `2^-1` que el 35B |
 | **Inkling-2-Mini** | **por defecto (config actual)** | ✅ **44/44**, pero lento: **603 s** (18 848 tokens, 31 tok/s). En `fast`, también 44/44 (818 s, 25 226 tokens). No entró en bucle |
 
-**Conclusión:** para código funcionan Gemma-4-12B (el más rápido, sin ajustes), Bonsai (`medium`, 44/44), Inkling 2 Mini (44/44, pero piensa mucho y es el más lento) y Qwen3.6-35B (presupuesto 16k). El caso `2^-1` que fallan Gemma y el 35B era ambiguo en el enunciado. Los modelos grandes necesitan un freno al razonamiento: sin él sobrepiensan hasta agotar los tokens. Es una sola ejecución por configuración y los modelos son probabilísticos, así que tómalo como indicativo.
+**Conclusión:** para código funcionan Gemma-4-12B (el más rápido, sin ajustes), Bonsai (`medium`, 44/44), Inkling 2 Mini (44/44, pero piensa mucho y es el más lento) y Qwen3.6-35B (presupuesto 16k). El caso `2^-1` que fallan Gemma y el 35B era ambiguo en el enunciado. Los modelos grandes necesitan un freno al razonamiento: sin él sobrepiensan hasta agotar los tokens. Qwen4-35B-A3B, sin presupuesto, acertó 2 de 3 ejecuciones (44/44) y falló una (6/44) con la misma recursión infinita que Qwen3.6 con 8k, así que no es fiable en código sin más muestras. Es una sola ejecución por configuración y los modelos son probabilísticos, así que tómalo como indicativo.
 
 ## Pruebas de razonamiento
 
@@ -194,6 +197,7 @@ Misma pregunta en todos los modelos, con el perfil agente y razonamiento activad
 | Bonsai 2.5 27B | `effort medium` | ✅ ✅ ✅ | 3 611 | 80 s | 46 |
 | Inkling-2-Mini | por defecto | ✅ ✅ ✅ | **2 818** | 86 s | 33 |
 | Qwen3.6-35B-A3B | presupuesto 16k (no llegó a activarse) | ✅ ✅ ✅ | 8 204 | 141 s | 60 |
+| Qwen4-35B-A3B | por defecto, MTP | ✅ ✅ ✅ | 2 490 | 54 s | 48 |
 
 Ninguno entró en bucle (ninguna frase de 12 palabras se repite más de 2 veces) y todos terminaron solos (`stop`).
 
@@ -213,6 +217,7 @@ Imagen sintética (generada con Chrome headless) con contenido conocido: una fac
 | | agente | ✅ 7/7 | 33.6 s | 4.3 s |
 | Qwen3.6-35B-A3B | fast | ✅ 7/7 | 16.6 s | 5.6 s |
 | | agente | ✅ 7/7 | 39.5 s | 15.8 s |
+| Qwen4-35B-A3B | agente (solo este perfil medido) | ✅ 7/7 | 32.4 s | n/d |
 
 - **Todos interpretan bien la imagen.**
 - **Visión en CPU (perfil agente) frente a GPU (`fast`):** con imágenes de ~1 200 tokens (Qwen3.6 y Bonsai), la CPU añade unos **10-12 s** antes de empezar a responder. Gemma codifica cada imagen en solo 433 tokens y casi no lo nota. Si vas a pasar muchas imágenes, usa `--FAST`.
@@ -227,7 +232,9 @@ Tarea de agente con herramientas usando [Pi](https://pi.dev) en modo no interact
 | **Gemma-4-12B** | ✅ | ✅ | ✅ | 0 | 49 s | 10 |
 | **Qwen3.6-35B-A3B** | ✅ | ✅ | ✅ | 0 | 55 s | 13 |
 | **Inkling-2-Mini** | ✅ | ✅ | ✅ | 0 | 49 s | **6** |
+| **Qwen4-35B-A3B** | ✅ | ✅ | ✅ | 0 | 67 s | 8 |
 
+- **Qwen4-35B-A3B** necesita `--thinking high` en Pi: su template no admite el `medium` por defecto de Pi (el servidor responde 400 y la prueba da 0 llamadas). Se configura con `"thinking": "high"` en `lab/models.json`.
 - **Bonsai, Gemma, el 35B e Inkling** siguen el ciclo eficiente (ejecutar los tests, leer, editar y verificar) y aplican exactamente los 3 arreglos mínimos. Inkling lo hace con menos llamadas que nadie (6; 5 en `fast`).
 
 Configuración de Pi para usar tu servidor (`~/.pi/agent/models.json`), con `contextWindow` igual al contexto del perfil y `maxTokens` alto para no cortar el razonamiento:

@@ -3,6 +3,7 @@
   "models": {
     "Gemma-4-12B":     { "script": "Gemma/Gemma-4-12B",      "alias": "Gemma-4-12B",     "ctx_agent": 262144, "ctx_fast": 131072 },
     "Qwen3.6-35B-A3B": { "script": "Qwen/Qwen3.6-35B",       "alias": "Qwen3.6-35B-A3B", "ctx_agent": 262144, "ctx_fast": 32768 },
+    "Qwen4-35B-A3B":   { "script": "Qwen/Qwen4-35B",         "alias": "Qwen4-35B-A3B",   "ctx_agent": 262144, "ctx_fast": 32768, "thinking": "high" },
     "Bonsai-2.5-27B":  { "script": "Prism/Bonsai-2.5-27B",   "alias": "Bonsai-2.5-27B",  "ctx_agent": 262144, "ctx_fast": 65536 },
     "Inkling-2-Mini":  { "script": "Inkling/Inkling-2-Mini", "alias": "Inkling-2-Mini",  "ctx_agent": 131072, "ctx_fast": 65536 }
   }

@@ -54,6 +54,7 @@ Cada prueba vive en `tests/<nombre>/`: `test.py` con la lógica y la corrección
    - `script`: ruta sin extensión relativa a `llm/windows/` o `llm/linux/`.
    - `alias`: el nombre que sirve llama-server (`-a`). El perfil fast usa `alias-fast`.
    - `ctx_agent` / `ctx_fast`: contexto de cada perfil (Pi lo usa para saber cuándo compactar).
+   - `thinking` (opcional): nivel que Pi pide al servidor (`--thinking`). Por defecto Pi usa `medium`; Qwen4 solo admite `low`, `high` y `xhigh`, y con `medium` el servidor responde 400.
 3. Ejecuta primero `python lab/run.py -m Mi-Modelo-8B -t bench -p both` para comprobar que cabe en la VRAM sin desbordar. Después, el resto de pruebas.
 
 ## Añadir una prueba nueva
@@ -77,5 +78,6 @@ def run(lab):
 | Bonsai-2.5-27B | ~47 tok/s | ✅ 3/3 · 80 s | ✅ 44/44 · 267 s | ✅ 7/7 · 35 s | ✅ 4/4 · 47 s |
 | Qwen3.6-35B-A3B | ~55 tok/s | ✅ 3/3 · 141 s | ✅ 41/44 · 214 s | ✅ 7/7 · 40 s | ✅ 4/4 · 55 s |
 | Inkling-2-Mini | ~33 tok/s | ✅ 3/3 · 86 s | ✅ 44/44 · 603 s | ✅ 7/7 · 34 s | ✅ 4/4 · 49 s |
+| Qwen4-35B-A3B (2026-12-06) | ~44 tok/s | ✅ 3/3 · 54 s | ⚠️ 6/44 · 453 s; repetido: 44/44 · 104 s y 44/44 · 394 s | ✅ 7/7 · 32 s | ✅ 4/4 · 67 s (`thinking: high`) |
 
 Una ejecución por modelo: los modelos son probabilísticos, así que repite una prueba si un resultado sorprende. Los detalles y el análisis de cada prueba están en el [README principal](../README.md).

@@ -103,6 +103,7 @@ class Lab:
         self.fast = profile == "fast"
         self.alias = model["alias"] + ("-fast" if self.fast else "")
         self.ctx = model["ctx_fast"] if self.fast else model["ctx_agent"]
+        self.thinking = model.get("thinking")        # nivel de razonamiento de Pi (opcional)
         self.port = port
         self.base_url = f"http://127.0.0.1:{port}/v1"
         self.workdir = workdir                      # carpeta de trabajo propia de esta prueba

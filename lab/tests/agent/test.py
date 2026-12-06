@@ -68,8 +68,9 @@ def run(lab):
     t0 = time.time()
     with open(events_path, "w", encoding="utf-8", errors="replace") as out, \
             open(Path(lab.workdir) / "pi-stderr.txt", "w", encoding="utf-8", errors="replace") as err:
+        thinking = ["--thinking", lab.thinking] if lab.thinking else []
         proc = subprocess.Popen([pi, "--agent-dir", str(agent_dir), "-p", "--mode", "json", "--no-session",
-                                 "--provider", "lab", "--model", lab.alias, task],
+                                 "--provider", "lab", "--model", lab.alias, *thinking, task],
                                 cwd=work, stdout=out, stderr=err)
         try:
             proc.wait(timeout=TIMEOUT)

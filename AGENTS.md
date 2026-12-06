@@ -11,7 +11,7 @@ Two llama.cpp builds are used:
 
 | Build | Path (`.env`) | Used for |
 |---|---|---|
-| Official llama.cpp v1.1.0 (self-compiled) | `LLAMA_PATH` | Qwen, Gemma, Inkling (`presets.ini`) |
+| Official llama.cpp 1.1.1-dev `2ed8d09` (self-compiled, DLLs) | `LLAMA_PATH` | Qwen, Gemma, Inkling (`presets.ini`); Qwen4 needs >= PR #33626 |
 | PrismML fork, release `prism-b12232-f702476` | `LLAMA_PRISM_PATH` | Bonsai 2.5 27B `PTQ1_0` (`presets-prism.ini`) |
 
 ## Layout
@@ -51,6 +51,7 @@ Every model has two profiles, which must be kept in sync in three places:
 | Model | Agent profile | Fast profile |
 |---|---|---|
 | Qwen3.6-35B-A3B MXFP4 | 262k q8_0, `n-cpu-moe 32`, MTP | 32k f16, `n-cpu-moe 26`, MTP |
+| Qwen4-35B-A3B UD-Q4_K_M | 262k q4_0, `n-cpu-moe 32`, MTP (n-max 1) | 32k f16, `n-cpu-moe 30`, MTP (n-max 1) |
 | Gemma-4-12B QAT UD-Q4_K_XL | 262k q8_0, draft MTP | 131k f16, draft MTP |
 | Bonsai-2.5-27B PTQ1_0-mtp | 262k q4_0, no MTP | 65k q8_0, MTP |
 | Inkling-2-Mini UD-IQ4_XS (Mainline_Support) | 131k q8_0, loop-layer experts on GPU (`-ot`), no DSpark | 65k q8_0, same |
