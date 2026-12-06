@@ -213,7 +213,7 @@ Resultados con Whisper turbo int8 + ZONOS3-Mini (2026-11-29):
 - Los tok/s del LLM varían mucho entre repeticiones (72-100 con la misma configuración, por la aceptación del draft MTP). Con la voz cargada pero en reposo no hay una pérdida medible.
 - La visión (mmproj BF16) ocupa unos 330 MiB.
 - **KV q8_0 con visión** (`--kv q8_0`): 131k desborda (398 → 660 MiB), 98k desborda (410 → 552 MiB), **65k cabe justo** (11.8 GB, 346 → 424 MiB). Con la voz cargada da el mismo contexto que f16 sin visión, pero conserva la visión.
-- **Elección (2026-11-29): perfil `Gemma-4-12B-voice`** (`llm\windows\Gemma\Gemma-4-12B.bat --VOICE`, preset `[Gemma-4-12B-voice]`): 32k f16 con visión en GPU, junto a Whisper turbo int8 y ZONOS3-Mini con la voz `Rodrigo` a -18 LUFS.
+- **Elección (2026-11-29, reemplazada el 2026-12-06, ver abajo): perfil `Gemma-4-12B-voice`** (`llm\windows\Gemma\Gemma-4-12B.bat --VOICE`, preset `[Gemma-4-12B-voice]`): 32k f16 con visión en GPU, junto a Whisper turbo int8 y ZONOS3-Mini con la voz `Rodrigo` a -18 LUFS.
 - Con **Qwen3-TTS 0.6B** en lugar de ZONOS (32k sin visión) desborda (204 → 484 MiB) y tarda 5 s en una frase de 2 s. No sirve para conversar, pero sí para narrar con tu voz clonada sin el LLM cargado. Con 1120 ms el WER es mejor que en modo offline (8.8 %). Para saber cuándo el usuario terminó de hablar sigue haciendo falta un VAD.
 
 ## Hermes Agent (`hermes/`)
@@ -230,4 +230,20 @@ Hermes Agent Desktop usa el STT y el TTS locales como proveedores `type: command
 - No se usa el proveedor `openai` de Hermes contra el `/v1/audio/speech` de ZONOS: Hermes pide `mp3`/`opus` y ZONOS solo entrega `pcm`/`wav` (422).
 - En la prueba de ida y vuelta por el código de Hermes (`text_to_speech_tool` → `.ogg` → `transcribe_audio`), la frase volvió idéntica.
 - **VRAM:** ZONOS (2.2 GB) más Whisper (1.3 GB mientras transcribe) no caben al lado de los perfiles de 131k-262k. Con voz,
-  `Gemma-4-12B-voice` es el perfil medido que cabe, pero tiene 32k y Hermes exige 64k. Falta medir qué perfil de >= 64k cabe con la voz cargada.
+  usar `Gemma-4-12B-voice` (`/model custom:llama-local:Gemma-4-12B-voice`).
+
+### Perfil voice a 65k (2026-12-06)
+
+Hermes exige 64k de contexto, así que el perfil voice pasó de 32k f16 a **65k q8_0 con visión en GPU**. Medido con
+`bench_coexist.py` (Whisper turbo int8 + ZONOS Rodrigo a -18 LUFS cargados; base de memoria compartida: 268 MiB):
+
+| Gemma-4-12B | VRAM con todo | Compartida | LLM solo → con voz |
+|---|---|---|---|
+| 32k f16 con visión (perfil anterior) | 11.3 GB | 360 MiB (+92) | 87 tok/s con voz |
+| **65k q8_0 con visión (perfil actual)** | **11.4 GB** | **424 MiB (+156)** | **80 → 83 tok/s** |
+| 65k f16 sin visión | 11.5 GB | 424 MiB (+156) | 88 → 82 tok/s |
+
+- A 65k pasan unos 64 MiB más a memoria compartida que a 32k, pero la generación no baja (un desborde real la parte a la mitad).
+- Agente de voz (`--simulate` con stt_01..07): fin de habla → primer audio en 1.29-1.87 s, igual que con 32k.
+- Hermes con `Gemma-4-12B-voice` + ZONOS: llamada a la terminal bien, 83 tok/s con la voz cargada, TTS → STT idéntico.
+- `bench_coexist.py` se arregló: no pasaba `zonos_voice`/`zonos_loudness` que `bench_tts.py` añadió después.

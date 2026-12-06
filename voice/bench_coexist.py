@@ -136,7 +136,8 @@ def main():
             print(f"LLM solo: VRAM {r['llm_vram_mib']} MiB, compartida {r['llm_shared_mib']} MiB, {r['llm_alone_tps']} tok/s {r['llm_alone_runs']}")
 
             stt = b.FasterWhisper(argparse.Namespace(model="large-v3-turbo", compute_type="int8", beam_size=5, initial_prompt=None))
-            targs = argparse.Namespace(model=tts_model, zonos_batch=1, attn="sdpa", exaggeration=0.5, cfg_weight=0.5)
+            targs = argparse.Namespace(model=tts_model, zonos_batch=1, zonos_voice="Rodrigo", zonos_loudness=-18.0,
+                                       attn="sdpa", exaggeration=0.5, cfg_weight=0.5)
             tts = t.ENGINES[args.tts](targs, tts_cfg["ref_text"])
             stt.transcribe(b.SAMPLES / "stt_01.wav")
             tts.generate("Hola, esto es un calentamiento.", 0)

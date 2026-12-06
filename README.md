@@ -83,8 +83,9 @@ Los dos apuntan al router en `http://127.0.0.1:8080/v1`, y el ID de cada modelo 
   OpenCode no tiene STT ni TTS.
 - **Hermes** (`%LOCALAPPDATA%\hermes\config.yaml`, `custom_providers` → `llama-local`, `model.provider: custom:llama-local`,
   por defecto `Gemma-4-12B-fast`). **Hermes rechaza modelos de menos de 64k** (`MINIMUM_CONTEXT_LENGTH`), así que solo
-  se listan los perfiles agente, `Gemma-4-12B-fast` (131k) e `Inkling-2-Mini-fast` (65k). Se cambia con `/model custom:llama-local:<perfil>`.
-  Su system prompt con herramientas ocupa ~17.7k tokens. STT y TTS: ver "Hermes Agent" en `voice/README.md`.
+  se listan los perfiles agente, `Gemma-4-12B-fast` (131k), `Gemma-4-12B-voice` (65k) e `Inkling-2-Mini-fast` (65k).
+  Se cambia con `/model custom:llama-local:<perfil>`. Su system prompt con herramientas ocupa ~17.7k tokens.
+  **Con la voz local (STT/TTS) usar `Gemma-4-12B-voice`**, el único que cabe junto a Whisper + ZONOS. Ver "Hermes Agent" en `voice/README.md`.
 
 ### Un solo modelo
 
@@ -119,7 +120,7 @@ Cada modelo tiene dos perfiles. En el router se llaman `[Modelo]` y `[Modelo-fas
 | `Qwen4-35B-A3B-fast` | 32 768 | f16 | MTP n-max 1, `n-cpu-moe 26`, **visión en CPU** | ~51-53 | 12.0 GB |
 | `Gemma-4-12B` | 262 144 | q8_0 | draft MTP | ~88 | 10.9 GB |
 | `Gemma-4-12B-fast` | 131 072 | f16 | draft MTP | ~99-104 | 10.0 GB |
-| `Gemma-4-12B-voice` | 32 768 | f16 | draft MTP, visión en GPU | ~80-95 | 8.3 GB (11.7 GB con Whisper turbo int8 + ZONOS3-Mini) |
+| `Gemma-4-12B-voice` | 65 536 | q8_0 | draft MTP, visión en GPU | ~80-89 | 8.6 GB (11.4 GB con Whisper turbo int8 + ZONOS3-Mini) |
 | `Bonsai-2.5-27B` | 262 144 | q4_0 | `effort medium` | ~43-47 | 10.7 GB |
 | `Bonsai-2.5-27B-fast` | 65 536 | q8_0 | MTP, `effort medium` | ~70 | 10.0 GB |
 | `Inkling-2-Mini` | 131 072 | q8_0 | expertos del bucle en GPU (`-ot`), sin draft | ~33 | 11.3 GB |

@@ -44,8 +44,10 @@ Every model has two profiles, which must be kept in sync in three places:
   (`q4_0` where needed to reach 262k), `--mmproj-device none` (vision on CPU).
 - `[Model-fast]` (`--FAST`): chat. KV `f16`, vision on GPU, and the largest context that still fits with ~2 GB to spare (32k-131k).
   The context size does not affect speed with short conversations; it only reserves VRAM.
-- `[Model-voice]` (`--VOICE`, currently Gemma-4-12B only): like fast but 32k f16, so Whisper large-v3-turbo int8 + ZONOS3-Mini
-  fit beside it (11.7 GB total, no spill; 65k+ spills). Measured with `voice/bench_coexist.py`; see `voice/README.md`.
+- `[Model-voice]` (`--VOICE`, currently Gemma-4-12B only): 65k q8_0 with vision on GPU, so Whisper large-v3-turbo int8 +
+  ZONOS3-Mini fit beside it (11.4 GB total, no speed loss; 65k f16 with vision spills). 65k is also the minimum for
+  Hermes Agent (64k), which uses this profile with the local STT/TTS (`voice/hermes/`). Measured with
+  `voice/bench_coexist.py`; see `voice/README.md`.
   `--VOICE` is parsed in `lib/common.bat` / `lib/common.sh` (variable `VOICE`) and takes precedence over `--FAST`.
 
 | Model | Agent profile | Fast profile |

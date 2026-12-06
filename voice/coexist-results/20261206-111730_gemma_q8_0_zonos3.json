@@ -1,0 +1,48 @@
+[
+  {
+    "ctx": 65536,
+    "kv": "q8_0",
+    "mmproj": true,
+    "tts": [
+      {
+        "id": "tts_01",
+        "secs": 0.203,
+        "rtf": 0.08,
+        "ttfa_s": 0.038
+      },
+      {
+        "id": "tts_02",
+        "secs": 0.382,
+        "rtf": 0.06,
+        "ttfa_s": 0.063
+      },
+      {
+        "id": "tts_03",
+        "secs": 0.314,
+        "rtf": 0.064,
+        "ttfa_s": 0.056
+      }
+    ],
+    "tts_model": "C:\\local-ai\\voice\\models\\tts\\zonos3-mini",
+    "base_vram_mib": 175,
+    "base_shared_mib": 1226,
+    "llm_vram_mib": 8590,
+    "llm_shared_mib": 268,
+    "llm_alone_tps": 79.7,
+    "llm_alone_runs": [
+      78.8,
+      79.7,
+      89.3
+    ],
+    "all_vram_mib": 11387,
+    "all_shared_mib": 424,
+    "llm_with_voice_tps": 83.2,
+    "llm_with_voice_runs": [
+      83.2,
+      89.0,
+      79.6
+    ],
+    "stt_rtf_mean": 0.0493,
+    "after_voice_shared_mib": 424
+  }
+]
