@@ -1,13 +1,15 @@
 #!/bin/bash
 # Qwen4-35B-A3B UD-Q4_K_M (MoE) + vision. Parte de los expertos en CPU (n-cpu-moe).
 # La tabla n-gram (per_layer_token_embd, 11.5 GB) se queda en CPU y se lee del SSD bajo demanda.
-# MTP interno (la cabeza viene en el GGUF, sin --model-draft) con profundidad 1: n-max 2/3 y el archivo MTP/ son peores.
+# MTP interno (la cabeza viene en el GGUF, sin --model-draft) con profundidad 1: n-max 2/3 y el archivo MTP/ son peores
+# (2026-12-06: n-max 1 = 46.9 tok/s, 2 = 45.7, 3 = 40.7).
+# Fast: vision en CPU para liberar VRAM y bajar n-cpu-moe a 26 (~52 tok/s, +10%; 25 o menos desborda).
 # Uso: ./Qwen4-35B.sh [--PORT=8080] [--HOST=127.0.0.1] [--FAST]
 source "$(dirname "${BASH_SOURCE[0]}")/../lib/common.sh" "$@"
 
 MODEL_DIR="$MODELS_FOLDER/Qwen/Qwen4-35B-A3B"
 if [ "$FAST" = 1 ]; then
-    CTX=32768;  KV=f16;  NCMOE=30; MMPROJ_DEV=();                      ALIAS=Qwen4-35B-A3B-fast
+    CTX=32768;  KV=f16;  NCMOE=26; MMPROJ_DEV=(--mmproj-device none); ALIAS=Qwen4-35B-A3B-fast
 else
     CTX=262144; KV=q4_0; NCMOE=32; MMPROJ_DEV=(--mmproj-device none); ALIAS=Qwen4-35B-A3B
 fi

@@ -103,8 +103,8 @@ Cada modelo tiene dos perfiles. En el router se llaman `[Modelo]` y `[Modelo-fas
 |---|---|---|---|---|---|
 | `Qwen3.6-35B-A3B` | 262 144 | q8_0 | MTP, `n-cpu-moe 32`, budget 16k | ~55 | 11.3 GB |
 | `Qwen3.6-35B-A3B-fast` | 32 768 | f16 | MTP, `n-cpu-moe 26`, budget 16k | ~60-64 | 11.5 GB |
-| `Qwen4-35B-A3B` | 262 144 | q4_0 | MTP n-max 1, `n-cpu-moe 32` | ~43 | 12.0 GB |
-| `Qwen4-35B-A3B-fast` | 32 768 | f16 | MTP n-max 1, `n-cpu-moe 30`, visión en GPU | ~41 | 11.3 GB |
+| `Qwen4-35B-A3B` | 262 144 | q4_0 | MTP n-max 1, `n-cpu-moe 32` | ~47 | 12.0 GB |
+| `Qwen4-35B-A3B-fast` | 32 768 | f16 | MTP n-max 1, `n-cpu-moe 26`, **visión en CPU** | ~51-53 | 12.0 GB |
 | `Gemma-4-12B` | 262 144 | q8_0 | draft MTP | ~88 | 10.9 GB |
 | `Gemma-4-12B-fast` | 131 072 | f16 | draft MTP | ~99-104 | 10.0 GB |
 | `Gemma-4-12B-voice` | 32 768 | f16 | draft MTP, visión en GPU | ~80-95 | 8.3 GB (11.7 GB con Whisper turbo int8 + ZONOS3-Mini) |

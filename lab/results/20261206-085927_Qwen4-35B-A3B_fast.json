@@ -1,0 +1,26 @@
+{
+  "model": "Qwen4-35B-A3B",
+  "profile": "fast",
+  "started": "2026-12-06T08:59:27",
+  "host": "JordanTX21",
+  "results": [
+    {
+      "ok": true,
+      "score": "47.4 tok/s",
+      "metrics": {
+        "seconds": 34.63100719451904,
+        "gen_tokens": 1486,
+        "tok_s": 47.410863983978,
+        "prompt_tok_s": 16.069566061076483,
+        "draft_accepted": 653,
+        "draft_total": 832,
+        "vram_used_mib": 11935,
+        "vram_total_mib": 12288,
+        "gpu_dedicated_mib": 11939,
+        "gpu_shared_mib": 144,
+        "spill": false
+      },
+      "test": "bench"
+    }
+  ]
+}
